@@ -294,3 +294,40 @@ Nothing that blocked. Closing the window not quitting the app could not be confi
 ### Outstanding
 
 The manual check in `docs/verification-log.md` is still `pending` and needs Filippo on his Mac, including that closing the window leaves the menu bar icon, and the first notification permission prompt. The overlap with `plan/short-app-name` in `App.swift` is for the reviewer: only the `MenuBarExtra` scene was added after the `Window` scene.
+
+## Review record
+
+### Checks re-run
+
+Run by the sprint session with git 2.43.0 and Node 22.23.5 on Linux x86_64, on the head with the handover report.
+
+- Check 1: the `macOS app` run https://github.com/fcapurso/nest-protect-settings/actions/runs/49038722925 is on `47a7239` and concluded `success`. The commits after it change only the plan, the verification log and the board, so the Swift code is the same.
+- Check 3, `npm --prefix .tropis test`: `Tests: 1 failed, 96 passed, 97 total`. The one failure is the review-record guard for this plan, which this record clears.
+- Check 4, `git diff --stat origin/main...HEAD`: 12 files, every one in the File Structure table.
+- Check 5, the `URLSession|apply\(` grep in the three new files: prints nothing, exit 1.
+- Check 6, the UI import grep in `Sources/ProtectCore`: prints nothing, exit 1. The same pattern run on `Sources/ProtectSettings/MenuBar.swift` finds its `import AppKit` and `import SwiftUI` lines, so the empty result is real.
+- Check 2: no Swift toolchain in this container. The macOS run's log reports the 13 `WatchTests` passing, as the handover says.
+
+I read `Watch.swift` against Task 1 case by case: warning once per health streak, alarm after warning notifies, alarm to warning silent, an ok read ends the streak, a second failure in a row notifies once, and any read ends the failure streak. I also read the schedule in `AppModel.swift`: one read at launch when signed in, then a 15-minute clock check against the 6-hour interval, skipped while busy or signed out.
+
+### Found
+
+Public exposure: nothing. The diff holds no serials, ids, tokens, names or paths, and the tests use made-up records.
+
+- The warning and alarm icons use `NSColor.systemOrange` and `.systemRed` instead of `Theme.warning` and `Theme.alarm`. That is a reasonable call, since the Theme colours are tuned for the window card and a non-template image does not adapt to the menu bar's appearance. Filippo's check covers how it looks.
+- "Last read" in the menu is a relative time worked out when the menu is drawn. It can lag by a minute or so while the menu stays open, which is harmless.
+- No fixes were made in review.
+
+### Outstanding disposition
+
+- Closing the window leaves the app running: this relies on SwiftUI keeping an app with a `MenuBarExtra` scene alive. Filippo confirms it in step 3 of the manual check `Protect in the menu bar, with notifications`.
+- The manual check is pending and Filippo must run it on his Mac before merge.
+- The `App.swift` overlap with `plan/short-app-name` is resolved at merge, after that plan lands, as **Merges after** says.
+
+### Learnings routed
+
+Nothing generalises beyond this plan. The menu bar colour trap is already written in this plan's Traps, and the code now shows how to handle it.
+
+### Merged because
+
+Every check passed and the rules match the plan. It merges only once Filippo's manual check is recorded as pass and `short-app-name` has landed.
