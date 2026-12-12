@@ -1,4 +1,4 @@
-# Project brief: Settings for Nest Protect
+# Project brief: Protect, settings for Nest Protect
 
 ## Problem
 
@@ -10,8 +10,10 @@ Small, about 15 hours over two or three steps. The tool must work before 25 Janu
 
 ## Solution sketch
 
-- A native macOS app for Apple silicon, started only when needed, published as a disk image on each GitHub release. No server, nothing running in the background.
-- Sign-in reuses the method of ha-nest-protect: the user pastes a Google issue_token URL and cookies once. They go in the macOS Keychain.
+- A native macOS app for Apple silicon, published as a disk image on each GitHub release. No server. It may stay in the menu bar to show status and warn about problems, reading only now and then.
+- Called Protect, with the line Settings for Nest Protect, not affiliated with Google, wherever the app introduces itself.
+- Sign-in happens inside the app on Google's own page, once. The lasting token goes in the macOS Keychain. Pasting browser values stays as a fallback.
+- A simple, good-looking window with little text, a calm palette like the Nest app's, icons for each setting and an original drawing of the alarm.
 - The app shows the server's value of each of the seven settings the Nest app changes, and when the server stored it.
 - Each change is sent the way the Nest app sends it: one MERGE of only the changed fields on the topaz record, after a confirmation.
 - A read-only status section: alarms, battery, self tests, firmware, replace-by date.
@@ -19,7 +21,7 @@ Small, about 15 hours over two or three steps. The tool must work before 25 Janu
 
 ## Rabbit holes
 
-- Signing in without pasting cookies. Google blocks sign-in in embedded web views, and the master token route needs Google app signatures in the code. Paste once, keep the rotated cookies.
+- Signing in. Google can refuse sign-in from an app, and the lasting token route needs two public Google app signatures in the code, which Filippo accepted on 12 December 2026. If Google refuses it, fall back to pasting browser values rather than chasing workarounds.
 - Proving that a change reached the device. The server only says what it stored. The device picks it up when it checks in, up to 24 hours later. The app says so and does not guess.
 - Events and history. They live in other records and other services. Status fields only for now.
 
@@ -28,4 +30,5 @@ Small, about 15 hours over two or three steps. The tool must work before 25 Janu
 - Firmware, alarm tests, hush, or anything else that could stop the alarm from working. The core refuses to write any field outside an allow list.
 - Local or Bluetooth control. The research found no usable path.
 - Other platforms, a server, Home Assistant, Homey or Google Home integration.
+- Google's logos, photos or the bare product name as the app's name. They would make the app look official.
 - Notarised releases. They need a paid Apple developer account. Releases are ad hoc signed disk images built in CI, and the README says how to allow the app once.

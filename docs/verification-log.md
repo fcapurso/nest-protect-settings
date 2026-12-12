@@ -30,3 +30,34 @@ recorded through `/manual-check`. Newest first.
 ```
 
 ## Entries
+
+### 2026-12-12 — First read and write on the real alarm (interactive)
+
+- **Change:** `main` at `4b21dcb`, release 0.1.0 on Filippo's Mac
+- **Pre-conditions:** 0.1.0 installed, Filippo at home, the alarm on its base
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Sign in and wait for the alarm to load | The seven settings show values, each with when the server stored it |
+| 2 | Read the status section | Alarms, battery, self tests, firmware and replace-by date are filled in |
+| 3 | Change the spoken language to English (US) and confirm | The app says it was saved, reads again and shows en_US, and says it can take up to 24 hours |
+| 4 | Within a day, press the alarm's button for a Sound Check | The alarm speaks English and the check passes |
+
+- **Result:** pending
+- **Notes:** waiting on the easier sign-in (`easy-google-sign-in`), because Filippo found the paste method too contorted to finish
+- **Closes:** `read-protect-settings` — "After signing in once, starting the app shows the seven settings with their current server values." · `read-protect-settings` — "Each value shows when the server stored it." · `read-protect-settings` — "The status section shows alarms, battery, self tests, firmware and replace-by date." · `change-protect-settings` — "After a change the app reads again and shows the new server value."
+
+### 2026-12-12 — Install 0.1.0 from the release (interactive)
+
+- **Change:** `main` at `4b21dcb`, the v0.1.0 GitHub release on Filippo's M1 Mac
+- **Pre-conditions:** the v0.1.0 release published by the promote pipeline
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Download the disk image from the release and open it | A window with the app and a link to Applications |
+| 2 | Drag the app to Applications and open it, then Open Anyway in Privacy & Security | The app opens on its sign-in screen |
+
+- **Result:** pass
+- **Notes:** observed by Filippo, who reported in the project thread that the app opens
+- **Closes:** `install-from-release` — "A person can open the disk image, drag the app to Applications, allow it once and see it open."
+

@@ -56,25 +56,38 @@
 # drop or an unusual decision in a `#` comment above the key it explains — that is why
 # this is YAML and not JSON.
 
+# Shipped with PR 1 on 2026-12-12, without a written plan (the plan step was skipped,
+# see the reply to Filippo that day). Criteria 1 and 4 are covered by
+# testSignInReadAndRotateCookies and testGoogleErrorMeansSignInExpired. Criteria 2 and 3
+# are observed by Filippo on the real alarm, in the pending verification-log entry
+# "First read and write on the real alarm".
 - id: read-protect-settings
   title: See the alarm's settings and status
-  status: building
+  status: shipped
   type: feature
   layer: product
   value: Filippo can see what the server holds for each setting of his smoke alarm, and
     its battery, self tests and firmware, without the retired Nest app.
   acceptanceCriteria:
-    - After pasting a sign-in once, starting the app shows the seven settings with their
+    - After signing in once, starting the app shows the seven settings with their
       current server values.
     - Each value shows when the server stored it.
     - The status section shows alarms, battery, self tests, firmware and replace-by date.
-    - A refused or expired sign-in says so and offers to paste a new one.
-  modules: []
+    - A refused or expired sign-in says so and offers to sign in again.
+  modules:
+    - Sources/ProtectCore/ProtectClient.swift
+    - Sources/ProtectCore/Records.swift
+    - Sources/ProtectSettings/ContentView.swift
   refs:
     - docs/project-brief.md
+# Shipped with PR 1 on 2026-12-12, without a written plan. Criterion 4 is covered by
+# testRiskyFieldsAreRefused and testEveryChangeWritesOnlyAllowedFields, criterion 1's
+# payloads by testFieldsMatchWhatTheOfficialAppSends and
+# testWriteSendsOneMergeOnTheReadRevision. Criteria 1 to 3 on the real alarm are
+# observed by Filippo, in the pending entry "First read and write on the real alarm".
 - id: change-protect-settings
   title: Change the alarm's settings
-  status: building
+  status: shipped
   type: feature
   layer: product
   value: Filippo can change the spoken language, brightness and the other settings the
@@ -85,14 +98,21 @@
     - After a change the app reads again and shows the new server value.
     - The app says a change can take up to 24 hours to reach the alarm.
     - No field outside the seven settings can be written.
-  modules: []
+  modules:
+    - Sources/ProtectCore/Settings.swift
+    - Sources/ProtectCore/ProtectClient.swift
+    - Sources/ProtectSettings/ContentView.swift
+    - Sources/ProtectSettings/AppModel.swift
   refs:
     - docs/project-brief.md
   after:
     - read-protect-settings
+# Shipped with PR 1 on 2026-12-12, without a written plan. Both criteria are covered by
+# testCheckReportsEachStep and testCheckStopsAtFirstFailure, which use recorded answers
+# and a fake transport that would fail on any write.
 - id: api-health-check
   title: Check whether the API still answers
-  status: building
+  status: shipped
   type: feature
   layer: product
   value: On 26 January 2027 Filippo can see in one click whether the unofficial API
@@ -101,6 +121,171 @@
     - One button signs in and reads, and shows each step as passed or failed with its
       time.
     - The check changes nothing on the account.
+  modules:
+    - Sources/ProtectCore/ProtectClient.swift
+    - Sources/ProtectSettings/ContentView.swift
+  refs:
+    - docs/project-brief.md
+# Shipped with PRs 1 to 3 on 2026-12-12, without a written plan. Filippo asked for a
+# release in CI instead of local builds, then for Tropis's own release flow. Criterion 1
+# is the promote run of 0.1.0 on 2026-12-12. Criterion 2 is the verification-log entry
+# "Install 0.1.0 from the release".
+- id: install-from-release
+  title: Install the app from a release download
+  status: shipped
+  type: feature
+  layer: product
+  value: Filippo can download the app from a GitHub release and run it, without building
+    it on his own Mac.
+  acceptanceCriteria:
+    - Running the promote pipeline for a release commit publishes a GitHub release with
+      the notes, the disk image and its SHA-256.
+    - A person can open the disk image, drag the app to Applications, allow it once and
+      see it open.
+  modules:
+    - .github/workflows/promote.yml
+    - scripts/build-app.sh
+    - scripts/make-dmg.sh
+    - .claude/commands/release.md
+  refs:
+    - docs/project-brief.md
+# Filippo asked on 2026-12-12 for a much easier sign-in than pasting a token and cookies,
+# and picked the in-app Google sign-in with a master token over a browser extension and
+# an in-app home.nest.com page. He accepted the two public Google signature hashes in
+# the code as the one exception to the rule of no Google identifiers.
+- id: easy-google-sign-in
+  title: Sign in with Google inside the app
+  status: shaped
+  type: improvement
+  layer: product
+  value: Filippo signs in once in a window of the app, the way he signs in to Google
+    anywhere, and stays signed in for months, instead of copying values out of browser
+    developer tools.
+  acceptanceCriteria:
+    - The sign-in screen asks only for the email address and opens Google's own sign-in
+      page in a window.
+    - After signing in on that page, the window closes by itself and the app reads the
+      alarm, with nothing copied or pasted.
+    - Starting the app again later reads the alarm without signing in again.
+    - The old paste method stays available as a fallback.
+    - Nothing from the sign-in page is kept after the window closes, and the lasting
+      token is kept only in the Keychain.
+  modules: []
+  refs:
+    - docs/project-brief.md
+- id: release-notes-without-separator
+  title: Release notes end cleanly
+  status: idea
+  type: bug
+  layer: product
+  value: The 0.1.0 release page ends with a stray line, because the promote pipeline
+    copies the separator below the version's notes in RELEASES.md. Readers of a release
+    see only the notes.
+  acceptanceCriteria: []
+  modules: []
+  refs: []
+# Filippo, /scope on 2026-12-12. Google's photos and logos are not used: the device is an
+# original drawing, which keeps the repository clear of Google's copyright and trademarks.
+- id: simple-good-looking-app
+  title: A simple, good-looking app
+  status: idea
+  type: improvement
+  layer: product
+  value: Filippo finds his way at a glance, with little text, clear controls and a look
+    that feels familiar from the Nest app, so changing a setting needs no reading.
+  acceptanceCriteria: []
+  modules: []
+  refs:
+    - docs/project-brief.md
+- id: alarm-picture-and-icons
+  title: A picture of the alarm and icons for each setting
+  status: idea
+  type: improvement
+  layer: product
+  value: Filippo recognises his alarm and each setting by picture before reading a
+    word. The picture is an original drawing, not Google's artwork.
+  acceptanceCriteria: []
+  modules: []
+  refs:
+    - docs/project-brief.md
+- id: nest-like-colours
+  title: Colours like the Nest app
+  status: idea
+  type: improvement
+  layer: product
+  value: The app feels familiar to someone used to the Nest app, with a similar calm
+    palette, without copying Google's logos or artwork.
+  acceptanceCriteria: []
+  modules: []
+  refs:
+    - docs/project-brief.md
+# Filippo picked Protect on 2026-12-12, after the bare product name Nest Protect was
+# ruled out as too likely to look official and draw a trademark claim.
+- id: short-app-name
+  title: Call the app Protect
+  status: shaped
+  type: improvement
+  layer: product
+  value: The app shows the short name Protect in the Dock and menu bar, instead of the
+    long Settings for Nest Protect, while still not looking like an official Google app.
+  acceptanceCriteria:
+    - The Dock, the menu bar and the disk image name the app Protect.
+    - The sign-in screen and the About box say Settings for Nest Protect, not affiliated
+      with Google.
+    - The README title and NOTICE still say the app is unofficial.
+  modules: []
+  refs:
+    - docs/project-brief.md
+# Filippo, /scope on 2026-12-12. Items 1 to 3 need the app to keep running, as a menu bar
+# app, which changes the brief's "started only when needed". Shaping decides how often it
+# may read, since every read signs in to Google.
+- id: menu-bar-status
+  title: Battery and alarm status in the menu bar
+  status: idea
+  type: feature
+  layer: product
+  value: Filippo sees at a glance in the menu bar whether the alarm is fine and how its
+    battery is, without opening a window.
+  acceptanceCriteria: []
+  modules: []
+  refs:
+    - docs/project-brief.md
+- id: problem-notifications
+  title: Notifications when something needs attention
+  status: idea
+  type: feature
+  layer: product
+  value: Filippo is told on his Mac when the battery runs low, a self test fails, or the
+    API stops answering, instead of finding out by chance.
+  acceptanceCriteria: []
+  modules: []
+  refs:
+    - docs/project-brief.md
+  after:
+    - menu-bar-status
+- id: replace-by-reminder
+  title: Reminder before the alarm's replace-by date
+  status: idea
+  type: feature
+  layer: product
+  value: Filippo is reminded in good time to buy a new alarm before the old one reaches
+    the end of its life.
+  acceptanceCriteria: []
+  modules: []
+  refs:
+    - docs/project-brief.md
+  after:
+    - problem-notifications
+# Restoring writes settings, so it goes through SettingChange like any other write and
+# can only touch the seven allowed settings (.claude/rules/protect-core.md).
+- id: settings-snapshots
+  title: Save and restore the alarm's settings
+  status: idea
+  type: feature
+  layer: product
+  value: Filippo can look back at how the alarm was set and put earlier settings back in
+    one go, for example after a reset, without remembering each value.
+  acceptanceCriteria: []
   modules: []
   refs:
     - docs/project-brief.md
