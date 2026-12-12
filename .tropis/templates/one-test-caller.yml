@@ -1,0 +1,38 @@
+# The project owns this file. It runs one end-to-end test file, and optionally
+# only the tests whose titles match a pattern, on the environment of the
+# branch it is started on, which must have an open pull request:
+#   gh workflow run one-test.yml --ref <branch> -f file=<path> [-f titles=<pattern>]
+# or from the Actions tab. GitHub offers a workflow started by hand only once
+# its file is on the default branch, so merge this file first.
+# It deploys the branch's environment only when it is missing or not on the
+# branch's head, and runs no other stage.
+
+name: One end-to-end test
+run-name: One end-to-end test ${{ inputs.file }} on ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: The test file to run, relative to the project root.
+        type: string
+        required: true
+      titles:
+        description: A pattern of test titles within the file. Empty runs the whole file.
+        type: string
+        required: false
+        default: ''
+
+jobs:
+  one-test:
+    # Reads the branch's pull request. A stage or deploy script that needs more
+    # adds it here, as in pipeline.yml; an end-to-end stage that takes the stage
+    # lock needs contents: write and actions: write.
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/tropis-one-test.yml
+    secrets: inherit
+    with:
+      file: ${{ inputs.file }}
+      titles: ${{ inputs.titles }}

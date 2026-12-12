@@ -1,0 +1,24 @@
+{
+  "name": "settings-for-nest-protect-framework",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-vm-modules node_modules/.bin/jest",
+    "next": "node ./scripts/next.mjs",
+    "board": "node ./scripts/build-backlog-board.mjs",
+    "dispatch": "node ./scripts/dispatch.mjs",
+    "sprint": "node ./scripts/sprint.mjs",
+    "rules": "node ./scripts/generate-rules.mjs",
+    "prepare": "node ./scripts/install-board-hooks.mjs"
+  },
+  "devDependencies": {
+    "jest": "^30.0.0",
+    "yaml": "^2.9.0"
+  },
+  "overrides": {
+    "glob": "^14.0.3",
+    "minimatch": "^11.0.4",
+    "test-exclude": "^8.0.0"
+  }
+}

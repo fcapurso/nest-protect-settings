@@ -1,0 +1,100 @@
+# Tropis's file, replaced on update. Started through the project's staging.yml.
+
+name: Tropis deploy to staging
+
+on:
+  workflow_call:
+    inputs:
+      commit:
+        description: The commit to deploy to staging, in full.
+        type: string
+        required: true
+      node-version:
+        description: Node.js version for the run
+        type: string
+        default: '22'
+
+# npm cache: as in tropis-pipeline.yml, keyed on the project's lock files, and only
+# when one exists.
+# Installed packages: as in tropis-pipeline.yml.
+# Runner: every job runs where the repository variable TROPIS_RUNS_ON says — a
+# label, or a JSON list or object as runs-on takes it — and on ubuntu-latest when it
+# is unset or empty, or the repository is public, where a runner of your own would
+# run any fork's code. The operator guide's pipeline section says how to choose.
+jobs:
+  framework:
+    uses: ./.github/workflows/tropis-framework-checks.yml
+    with:
+      node-version: ${{ inputs.node-version }}
+      ref: ${{ inputs.commit }}
+
+  # There is no gate. A deploy to staging runs every stage and skips none, so
+  # this matrix is the whole run, and GitHub's implicit success() holds the
+  # deploy back when any stage failed.
+  stages:
+    needs: framework
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: [sanity, unit, integration, end-to-end]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('**/package-lock.json', '**/npm-shrinkwrap.json', '!.tropis/**', '!**/node_modules/**') != '' && 'npm' || '' }}
+          cache-dependency-path: |
+            **/package-lock.json
+            **/npm-shrinkwrap.json
+            !.tropis/**
+            !**/node_modules/**
+      - id: keep
+        run: node .tropis/scripts/pipeline.mjs keep >> "$GITHUB_OUTPUT"
+      - id: kept
+        if: ${{ steps.keep.outputs.key != '' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.keep.outputs.paths }}
+          key: ${{ steps.keep.outputs.key }}
+      - if: ${{ steps.kept.outputs.cache-hit == 'true' }}
+        run: echo "TROPIS_PACKAGES_READY=true" >> "$GITHUB_ENV"
+      - run: node .tropis/scripts/pipeline.mjs run ${{ matrix.stage }}
+        env:
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}
+
+  deploy:
+    needs: stages
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    concurrency:
+      group: tropis-staging-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('**/package-lock.json', '**/npm-shrinkwrap.json', '!.tropis/**', '!**/node_modules/**') != '' && 'npm' || '' }}
+          cache-dependency-path: |
+            **/package-lock.json
+            **/npm-shrinkwrap.json
+            !.tropis/**
+            !**/node_modules/**
+      - id: keep
+        run: node .tropis/scripts/pipeline.mjs keep >> "$GITHUB_OUTPUT"
+      - id: kept
+        if: ${{ steps.keep.outputs.key != '' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.keep.outputs.paths }}
+          key: ${{ steps.keep.outputs.key }}
+      - if: ${{ steps.kept.outputs.cache-hit == 'true' }}
+        run: echo "TROPIS_PACKAGES_READY=true" >> "$GITHUB_ENV"
+      - run: node .tropis/scripts/pipeline.mjs staging deploy --summary "$GITHUB_STEP_SUMMARY"
+        env:
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}

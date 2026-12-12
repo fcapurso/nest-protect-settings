@@ -1,0 +1,40 @@
+# The project owns this file. Change the branch name below to the branch
+# deploys run from. To own the pipeline, copy
+# .github/workflows/tropis-pipeline.yml to
+# .github/workflows/project-pipeline.yml and point the job below at that copy.
+
+name: Pipeline
+
+on:
+  push:
+    branches: [main]
+  # closed is what removes a branch's environment. ready_for_review re-checks a
+  # draft once it is marked ready, skipping what already passed on its code.
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, closed]
+  workflow_dispatch:
+
+# A push to an open pull request cancels that pull request's run still in progress
+# for an earlier push. Every other event gets a group of its own, so it is never
+# cancelled and cancels nothing. To turn the cancel off, delete this block: do so
+# when a stage cannot survive a cancel, and read "A suite that writes to shared
+# services keeps its record of what it wrote off the runner" in
+# .claude/rules/tests.md first.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && format('pull-request-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
+
+jobs:
+  pipeline:
+    # What the pipeline's token may do. The pipeline reads its own runs and pull
+    # requests to skip code that already passed. A stage or deploy script that needs
+    # more, such as packages: read or id-token: write, adds it here: a job that lists
+    # permissions has only those. The pull request write is for the label that branch
+    # create puts on a pull request whose environment it creates, so that closing it
+    # removes the environment.
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/tropis-pipeline.yml
+    secrets: inherit

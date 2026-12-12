@@ -1,0 +1,49 @@
+# Every automatic trigger of this project's own workflows: every event but
+# workflow_dispatch and workflow_call, one entry for each workflow and event.
+# .tropis/guards/workflow-triggers.test.js fails on a trigger with no entry, an entry
+# with no trigger, any workflow_run, and a push or pull request trigger with no branch,
+# path or tag filter outside the workflow that calls the pipeline. An entry lets one of
+# the last two through only with an exception saying why.
+#
+#   workflow   the file's name in .github/workflows/
+#   event      the trigger, as written under on:
+#   starts     how often it starts
+#   bills      what it bills for each merged pull request
+#   why        why it starts then
+#   exception  optional: why it may start unfiltered, or after another workflow's run
+#
+# Measure what a trigger bills with node .tropis/scripts/ci-minutes.mjs <from> <to>,
+# and write your figure into its entry.
+triggers:
+  - workflow: pipeline.yml
+    event: push
+    starts: >-
+      At each push to the main branch, which is once for each pull request merged.
+    bills: >-
+      One pipeline run for each merged pull request: the plan job, the gate, each stage
+      whose files did not already pass on the pull request, and the deploy where there
+      is one.
+    why: >-
+      The main branch is checked, and deployed where the project deploys, after each
+      merge.
+  - workflow: pipeline.yml
+    event: pull_request
+    starts: >-
+      When a pull request opens, at each push to it, when it reopens, when a draft is
+      marked ready, and when it closes. A push cancels the run it replaces.
+    bills: >-
+      For each merged pull request, one run for each push to it, each the plan job, the
+      gate and the stages its files need, and, when one labelled tropis-environment
+      closes, the branch-remove job.
+    why: >-
+      The main branch takes a pull request only once its check passes, and the close
+      removes the environment of a pull request that has one.
+  - workflow: pipeline.yml
+    event: schedule
+    starts: Once a day.
+    bills: >-
+      One branch-sweep job a day, shared by the pull requests merged that day. Without
+      pipeline/branch/list.sh it removes nothing; then delete the schedule trigger from
+      pipeline.yml, and this entry.
+    why: >-
+      Removes the environments of closed pull requests whose close started no run.

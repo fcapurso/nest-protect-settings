@@ -1,0 +1,28 @@
+{
+  "catalogs": [
+    "feature-catalog.yaml"
+  ],
+  "harness-scripts": [
+    ".tropis/**"
+  ],
+  "learnings": [
+    "DECISIONS.md",
+    ".claude/framework/**",
+    ".claude/rules/**",
+    ".claude/commands/**"
+  ],
+  "planning": [
+    "docs/superpowers/plans/**",
+    "docs/superpowers/specs/**"
+  ],
+  "tests": [
+    "**/__tests__/**",
+    "**/*.test.*",
+    "**/*.spec.*",
+    "test/**",
+    "tests/**",
+    "pipeline/**",
+    ".github/workflows/**",
+    "Tests/**"
+  ]
+}

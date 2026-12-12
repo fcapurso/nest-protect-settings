@@ -1,0 +1,106 @@
+# The backlog: one backlog item per unit of work, from idea to shipped.
+#
+# This file is DATA. A renderer, a generator script, the guards, and any backlog command
+# read it; nothing in the application does. It lives at the repository root because it
+# belongs to neither the application nor any one agent tool.
+#
+# YAML is the canonical interchange format. A project may hold its backlog in another
+# representation provided it can produce this one — the reference tooling and the shared
+# conformance fixtures both assume it.
+#
+# Behaviour — when each status changes, what shelving and dropping mean, how ordering
+# works — is in rules/catalogs.md, which is delivered at the moment you edit this file.
+# What follows is the shape only.
+#
+# ── REQUIRED ─────────────────────────────────────────────────────────────────
+#
+# id      Stable kebab-case identity, assigned at capture and never changed. Names the
+#         outcome, not the mechanism, so it survives the implementation changing. Specs,
+#         plans and decision records cite it.
+# title   Short display name.
+# status  idea | shaped | building | shipped | dropped
+#         dropped: will not be done, and the value says why.
+# type    feature      something a user can newly do
+#         bug          something that does not work as intended
+#         improvement  existing behaviour made better, and a user notices
+#         chore        maintenance a user never notices
+#         spike        a question to answer; the output is a finding, not a shipped
+#                      thing. A spike has no modules and never will.
+# layer   product    the thing this repository builds
+#         framework  this repository's own process machinery
+# value   What someone can do and why it matters. Functional, not technical. If the
+#         value cannot be stated, the backlog item is not ready to capture.
+# acceptanceCriteria
+#         Observable conditions that define done — what a person could check, not what
+#         the code does. Written at `shaped`, before implementation.
+# modules Implementing paths. Required at `shipped`, where a guard asserts each one
+#         exists. Empty until then.
+# refs    Spec, plan and decision-record paths. Items sharing a spec path form an epic.
+#
+# ── OPTIONAL ─────────────────────────────────────────────────────────────────
+#
+# blockedBy     Ids that must reach `shipped` first, because starting early would
+#               genuinely not work. Omit when nothing blocks it; never write an empty
+#               list.
+# after         Ids this follows in a designed sequence. Weaker than blockedBy: starting
+#               early would work, it is merely not the intended order. A backlog item may
+#               carry both.
+# supersededBy  Ids that replaced this item, typically when a shaping split one idea
+#               into several. The item stays, because specs cite ids and those
+#               citations must keep resolving.
+# shelved       true when a backlog item is parked until something changes. Only `idea`
+#               and `shaped` backlog items may carry it. Never write false.
+# externalRef   A tracker link, if the project uses one.
+#
+# Comments are part of the record. Put the reasoning for a re-pointing, a shelving, a
+# drop or an unusual decision in a `#` comment above the key it explains — that is why
+# this is YAML and not JSON.
+
+- id: read-protect-settings
+  title: See the alarm's settings and status
+  status: building
+  type: feature
+  layer: product
+  value: Filippo can see what the server holds for each setting of his smoke alarm, and
+    its battery, self tests and firmware, without the retired Nest app.
+  acceptanceCriteria:
+    - After pasting a sign-in once, starting the app shows the seven settings with their
+      current server values.
+    - Each value shows when the server stored it.
+    - The status section shows alarms, battery, self tests, firmware and replace-by date.
+    - A refused or expired sign-in says so and offers to paste a new one.
+  modules: []
+  refs:
+    - docs/project-brief.md
+- id: change-protect-settings
+  title: Change the alarm's settings
+  status: building
+  type: feature
+  layer: product
+  value: Filippo can change the spoken language, brightness and the other settings the
+    Nest app offered, after that app is gone.
+  acceptanceCriteria:
+    - Each of Pathlight, Nightly Promise, brightness, Steam Check, Heads-Up, spoken
+      language and room can be changed, after a confirmation.
+    - After a change the app reads again and shows the new server value.
+    - The app says a change can take up to 24 hours to reach the alarm.
+    - No field outside the seven settings can be written.
+  modules: []
+  refs:
+    - docs/project-brief.md
+  after:
+    - read-protect-settings
+- id: api-health-check
+  title: Check whether the API still answers
+  status: building
+  type: feature
+  layer: product
+  value: On 26 January 2027 Filippo can see in one click whether the unofficial API
+    still works, and which step fails if not.
+  acceptanceCriteria:
+    - One button signs in and reads, and shows each step as passed or failed with its
+      time.
+    - The check changes nothing on the account.
+  modules: []
+  refs:
+    - docs/project-brief.md

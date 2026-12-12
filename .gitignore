@@ -1,0 +1,15 @@
+.build/
+build/
+.swiftpm/
+*.xcodeproj/
+xcuserdata/
+.DS_Store
+# Captures, dumps and anything with serials or tokens stay out of the repo.
+captures/
+private/
+*.har
+*.local.json
+.tropis/node_modules/
+.claude/settings.local.json
+docs/backlog-board/index.html
+coverage/
