@@ -47,6 +47,22 @@ recorded through `/manual-check`. Newest first.
 - **Notes:** the amber and red rings are checked in code review and the previews, not by making the alarm fail
 - **Closes:** `nest-like-colours` — all three criteria · `alarm-picture-and-icons` — criteria 2 and 3, and criterion 1 for green
 
+### 2026-12-12 — Sign in with Google inside the app (interactive)
+
+- **Change:** `in-app-google-sign-in`, the app built by the `macOS app` workflow on Filippo's Mac
+- **Pre-conditions:** the build of this branch installed, no sign-in saved (Forget Google sign-in in the app menu)
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Open the app | The sign-in screen asks only for the email address, with the paste method folded away below |
+| 2 | Type the Google email and click Sign in with Google | Google's own sign-in page opens in a window |
+| 3 | Sign in, choose that you will use this device, agree | The window closes by itself and the app shows the alarm |
+| 4 | Quit the app and open it again | The alarm loads without signing in |
+
+- **Result:** pass
+- **Notes:** observed by Filippo on 2026-12-12. A passkey kept in LastPass failed in the window, so he signed in with his password. Google asked "who will be using this device (you or your child)", which is Google's Android account page and not an app error. After quitting and reopening, the alarm loaded with no sign-in. The sign-in works, but the experience is rough, so tips on the sign-in screen are a new backlog item.
+- **Closes:** `easy-google-sign-in` — all five criteria
+
 ### 2026-12-12 — First read and write on the real alarm (interactive)
 
 - **Change:** `main` at `4b21dcb`, release 0.1.0 on Filippo's Mac

@@ -57,15 +57,40 @@ public final class ProtectClient: @unchecked Sendable {
     static let bucketTypes = ["buckets", "structure", "topaz", "where", "safety", "user"]
 
     private let transport: HTTPTransport
+    /// For Google's Android sign-in endpoint, which needs a connection without ALPN.
+    private let authTransport: HTTPTransport
     private let now: @Sendable () -> Date
 
     /// The cookie string after Google rotated some of its values.
     /// The app saves it back to the Keychain so the next sign-in still works.
     public private(set) var rotatedCookies: String?
 
-    public init(transport: HTTPTransport = URLSessionTransport(), now: @escaping @Sendable () -> Date = { Date() }) {
+    public init(transport: HTTPTransport = URLSessionTransport(), authTransport: HTTPTransport? = nil,
+                now: @escaping @Sendable () -> Date = { Date() }) {
         self.transport = transport
+        self.authTransport = authTransport ?? transport
         self.now = now
+    }
+
+    /// A Google access token from either kind of sign-in.
+    public func googleAccessToken(_ credential: Credential) async throws -> String {
+        switch credential {
+        case .masterToken(let master):
+            return try await GoogleAccount.accessToken(master, transport: authTransport)
+        case .cookies(let signIn):
+            return try await googleAccessToken(signIn)
+        }
+    }
+
+    /// Both sign-in steps in one, from either kind of sign-in.
+    public func signIn(_ credential: Credential) async throws -> Session {
+        let token = try await googleAccessToken(credential)
+        return try await openSession(googleAccessToken: token)
+    }
+
+    /// Swaps the one-time token from the sign-in page for a lasting master token.
+    public func exchange(email: String, oauthToken: String) async throws -> MasterToken {
+        try await GoogleAccount.exchange(email: email, oauthToken: oauthToken, transport: authTransport)
     }
 
     // MARK: Sign in
@@ -221,8 +246,13 @@ public final class ProtectClient: @unchecked Sendable {
 
     // MARK: Check
 
-    /// Runs each step once and says which still work. Reads only.
+    /// The same check, for a pasted sign-in.
     public func check(_ signIn: SignIn) async -> [CheckStep] {
+        await check(.cookies(signIn))
+    }
+
+    /// Runs each step once and says which still work. Reads only.
+    public func check(_ credential: Credential) async -> [CheckStep] {
         var steps: [CheckStep] = []
         func run<T>(_ name: String, _ body: () async throws -> (T, String)) async -> T? {
             let start = Date()
@@ -235,7 +265,7 @@ public final class ProtectClient: @unchecked Sendable {
                 return nil
             }
         }
-        guard let token = await run("Google sign-in", { (try await googleAccessToken(signIn), "access token received") }),
+        guard let token = await run("Google sign-in", { (try await googleAccessToken(credential), "access token received") }),
               var session = await run("Service session", { (try await openSession(googleAccessToken: token), "session open") })
         else { return steps }
         _ = await run("Read records") { () async throws -> (Snapshot, String) in

@@ -2,12 +2,12 @@ import Foundation
 import ProtectCore
 import Security
 
-/// Keeps the pasted sign-in in the login Keychain, never on disk in plain text.
+/// Keeps the sign-in in the login Keychain, never on disk in plain text.
 enum Keychain {
     private static let service = "nest-protect-settings"
     private static let account = "google-sign-in"
 
-    static func load() -> SignIn? {
+    static func load() -> Credential? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -18,12 +18,16 @@ enum Keychain {
         var item: CFTypeRef?
         guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
               let data = item as? Data else { return nil }
-        return try? JSONDecoder().decode(SignIn.self, from: data)
+        if let credential = try? JSONDecoder().decode(Credential.self, from: data) {
+            return credential
+        }
+        // Version 0.1.0 kept a pasted sign-in on its own.
+        return (try? JSONDecoder().decode(SignIn.self, from: data)).map(Credential.cookies)
     }
 
     @discardableResult
-    static func save(_ signIn: SignIn) -> Bool {
-        guard let data = try? JSONEncoder().encode(signIn) else { return false }
+    static func save(_ credential: Credential) -> Bool {
+        guard let data = try? JSONEncoder().encode(credential) else { return false }
         let match: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
