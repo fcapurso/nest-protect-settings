@@ -205,7 +205,7 @@
     - docs/project-brief.md
 - id: alarm-picture-and-icons
   title: A picture of the alarm and icons for each setting
-  status: building
+  status: shipped
   type: improvement
   layer: product
   value: Filippo recognises his alarm and each setting by picture before reading a
@@ -216,13 +216,15 @@
       smoke, CO or heat is reported.
     - Each status row and each setting has an icon beside its name.
     - The drawing and icons are made in code and SF Symbols, with no Google artwork.
-  modules: []
+  modules:
+    - Sources/ProtectSettings/AlarmDrawing.swift
+    - Sources/ProtectSettings/ContentView.swift
   refs:
     - docs/project-brief.md
     - docs/superpowers/plans/2026-12-12-app-looks.md
 - id: nest-like-colours
   title: Colours like the Nest app
-  status: building
+  status: shipped
   type: improvement
   layer: product
   value: The app feels familiar to someone used to the Nest app, with a similar calm
@@ -232,7 +234,9 @@
       controls, in both light and dark mode.
     - All text stays easy to read on its background in both modes.
     - No Google logo, wordmark or four-colour G appears anywhere in the app.
-  modules: []
+  modules:
+    - Sources/ProtectSettings/Theme.swift
+    - Sources/ProtectSettings/App.swift
   refs:
     - docs/project-brief.md
     - docs/superpowers/plans/2026-12-12-app-looks.md
