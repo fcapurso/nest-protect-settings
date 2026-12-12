@@ -15,44 +15,45 @@ An unofficial macOS app to read and change the settings of a Nest Protect smoke 
 
 ## Who it is for
 
-Owners of a Nest Protect whose Google Home app does not show its settings, who are comfortable copying two values out of a browser's developer tools and building an app from source with one command.
+Owners of a Nest Protect whose Google Home app does not show its settings, who are comfortable copying two values out of a browser's developer tools and allowing an app that Apple has not checked.
 
 It is not for anyone who needs a supported product, an always-on bridge, Home Assistant, or control from a phone. For Home Assistant, see [ha-nest-protect](https://github.com/iMicknl/ha-nest-protect), which this app learned from.
 
 ## What it needs
 
 - **Required:** a Mac with Apple silicon and macOS 14 or later.
-- **Required:** Xcode or the Xcode Command Line Tools, to build the app (`xcode-select --install`).
+- **Optional:** Xcode or the Xcode Command Line Tools, only to build the app yourself instead of downloading it.
 - **Required:** a Nest Protect on a Google account (a migrated Nest account counts), and Chrome or another browser with developer tools, for the one-time sign-in.
 
 ## Getting started
 
-1. Clone this repository and build the app:
+1. Download the `.dmg` from the [latest release](https://github.com/fcapurso/nest-protect-settings/releases/latest), open it and drag the app to Applications.
+2. Allow it once. The app is signed ad hoc and not notarised by Apple, because that needs a paid developer account, so macOS blocks the first launch:
+   1. Open the app from Applications. macOS says it cannot check it. Click Done.
+   2. Open System Settings, then Privacy & Security. Scroll down to the message about Settings for Nest Protect and click Open Anyway. Confirm with your password or Touch ID.
+   3. Open the app again and click Open Anyway. From then on it opens normally.
 
-   ```bash
-   git clone https://github.com/fcapurso/nest-protect-settings.git
-   cd nest-protect-settings
-   scripts/build-app.sh
-   open "build/Settings for Nest Protect.app"
-   ```
+   Each release also lists the disk image's SHA-256, to check the download with `shasum -a 256`.
 
-2. Get your sign-in values. These steps follow [ha-nest-protect's guide](https://github.com/iMicknl/ha-nest-protect#manual-developer-tools):
+3. Get your sign-in values. These steps follow [ha-nest-protect's guide](https://github.com/iMicknl/ha-nest-protect#manual-developer-tools):
    1. In Chrome, open a normal window (not private) and open the developer tools with Option-Command-I. Go to the Network tab.
    2. Type `issueToken` in the filter box. Go to home.nest.com and click Sign in with Google.
    3. Click the call that starts with `iframerpc`. Copy the whole Request URL. That is the issue_token URL.
    4. Type `oauth2/iframe` in the filter box. Click the last `iframe` call. Under Request Headers, copy the whole `cookie` value, without the word cookie.
    5. Close the tab. Do not sign out of home.nest.com, because that ends the sign-in.
-3. Paste both values into the app and click Sign in. The app reads your alarm and shows its settings.
+4. Paste both values into the app and click Sign in. The app reads your alarm and shows its settings.
 
-If the sign-in stops working later, the app says so. Repeat step 2 and paste the new values.
+If the sign-in stops working later, the app says so. Repeat step 3 and paste the new values.
+
+To build it yourself instead, clone the repository and run `scripts/build-app.sh`. The app lands in `build/`.
 
 ## How it works
 
-The app has two parts. `ProtectCore` is plain Swift with no user interface: it signs in, reads the account's records and sends changes. It builds and tests on macOS and Linux. `ProtectSettings` is the SwiftUI app around it, with the Keychain storage.
+The app has two parts. `ProtectCore` is plain Swift with no user interface: it signs in, reads the account's records and sends changes. It builds and tests on macOS and Linux. `ProtectSettings` is the SwiftUI app around it, with the Keychain storage. Pushing a version tag builds the app on GitHub's macOS runners and publishes it as a disk image on the release.
 
 Sign-in has three steps. The pasted issue_token URL and cookies get a Google access token. That token gets a service token from Google's Nest auth proxy, and the service token opens a session on home.nest.com. Google rotates some cookies on each sign-in, so the app saves the new ones back to the Keychain.
 
-Reading is one `app_launch` call that returns every record of the account. The Protect's settings and status are in its `topaz.<serial>` record, and room names in `where.<structure>`.
+Reading is one `app_launch` call. The Protect's settings and status are in its `topaz.<serial>` record, and room names in `where.<structure>`.
 
 Each change is one `POST <transport>/v6/put` with a `MERGE` of only the changed fields on the `topaz` record, on top of the revision just read. That is exactly what the Nest app sends, as seen in a capture of the Nest app made on 12 December 2026. The alarm picks the change up when it next checks in, which can take up to 24 hours. The server only says what it stored, so the app shows that and when, and does not claim the alarm has applied it.
 
@@ -69,7 +70,8 @@ To remove your sign-in from the Mac, use Forget Google sign-in in the app menu.
 - **Working:** sign-in, reading settings and status, changing the seven settings, and the API check. Tested against recorded answers. First test on a real alarm is pending.
 - **Not yet:** events and alarm history, and a proof that a change reached the alarm.
 - **Unknown:** whether the API survives the Nest app shutdown on 25 January 2027.
-- **Not planned:** firmware, alarm tests, hush, local or Bluetooth control, and signed or notarised builds.
+- **Not notarised:** releases are signed ad hoc, so macOS asks you to allow the app once.
+- **Not planned:** firmware, alarm tests, hush, and local or Bluetooth control.
 
 ## Where to go next
 

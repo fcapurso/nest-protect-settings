@@ -57,3 +57,13 @@ triggers:
       Nothing while the repository is public. Otherwise one macOS job of about five
       minutes for each merged pull request that touched them.
     why: The main branch must still build after each merge.
+  - workflow: release.yml
+    event: push
+    starts: >-
+      When a version tag starting with v is pushed, which is once for each release.
+    bills: >-
+      Nothing for a merged pull request, and nothing while the repository is public.
+      Otherwise one macOS job of about five minutes for each release.
+    why: >-
+      Each release publishes the app as a disk image built in CI, so nobody has to build
+      it on their own Mac.

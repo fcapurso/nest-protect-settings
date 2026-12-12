@@ -55,6 +55,8 @@ to change code in an area and have not seen its rule, read it.
 ```bash
 swift test                    # core tests, macOS or Linux, no network
 scripts/build-app.sh          # macOS only, writes build/Settings for Nest Protect.app
+scripts/make-dmg.sh           # macOS only, after build-app.sh, writes the release disk image
+git tag v0.1.0 && git push origin v0.1.0   # release: release.yml builds and publishes the .dmg
 npm --prefix .tropis test     # framework checks
 ```
 

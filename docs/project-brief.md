@@ -10,7 +10,7 @@ Small, about 15 hours over two or three steps. The tool must work before 25 Janu
 
 ## Solution sketch
 
-- A native macOS app for Apple silicon, started only when needed. No server, nothing running in the background.
+- A native macOS app for Apple silicon, started only when needed, published as a disk image on each GitHub release. No server, nothing running in the background.
 - Sign-in reuses the method of ha-nest-protect: the user pastes a Google issue_token URL and cookies once. They go in the macOS Keychain.
 - The app shows the server's value of each of the seven settings the Nest app changes, and when the server stored it.
 - Each change is sent the way the Nest app sends it: one MERGE of only the changed fields on the topaz record, after a confirmation.
@@ -28,4 +28,4 @@ Small, about 15 hours over two or three steps. The tool must work before 25 Janu
 - Firmware, alarm tests, hush, or anything else that could stop the alarm from working. The core refuses to write any field outside an allow list.
 - Local or Bluetooth control. The research found no usable path.
 - Other platforms, a server, Home Assistant, Homey or Google Home integration.
-- Notarised or signed releases. The app is built on the Mac that runs it.
+- Notarised releases. They need a paid Apple developer account. Releases are ad hoc signed disk images built in CI, and the README says how to allow the app once.
