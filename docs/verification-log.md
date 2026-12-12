@@ -31,6 +31,22 @@ recorded through `/manual-check`. Newest first.
 
 ## Entries
 
+### 2026-12-12 — A calm window with a drawing of the alarm (visual)
+
+- **Change:** `plan/app-looks`, the disk image the `macOS app` workflow builds for it, on Filippo's Mac
+- **Pre-conditions:** that build installed and signed in, the alarm read once
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Open the app in light mode and take a screenshot | A drawing of the alarm at the top with a green ring and "All clear", a soft background and a teal-green accent |
+| 2 | Look at the status and settings rows | Each row has an icon beside its name, and every text is easy to read |
+| 3 | Switch macOS to dark mode and take a screenshot | The same layout, calm and readable in dark |
+| 4 | Look for any Google logo, wordmark or four-colour G | None |
+
+- **Result:** pass. Filippo checked the build on his Mac and said "looks good!" (2026-12-12)
+- **Notes:** the amber and red rings are checked in code review and the previews, not by making the alarm fail
+- **Closes:** `nest-like-colours` — all three criteria · `alarm-picture-and-icons` — criteria 2 and 3, and criterion 1 for green
+
 ### 2026-12-12 — Sign in with Google inside the app (interactive)
 
 - **Change:** `in-app-google-sign-in`, the app built by the `macOS app` workflow on Filippo's Mac

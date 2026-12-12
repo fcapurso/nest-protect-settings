@@ -57,6 +57,16 @@ struct MainView: View {
                 }
             }
             if let alarm = model.alarm {
+                Section {
+                    VStack(spacing: 6) {
+                        AlarmDrawing(state: RingState(alarm: alarm), size: 160)
+                        if let name = roomName(alarm) {
+                            Text(name).foregroundStyle(Theme.secondaryText)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                }
                 StatusSection(alarm: alarm, roomName: roomName(alarm))
                 SettingsSection(alarm: alarm)
             } else {
@@ -66,6 +76,8 @@ struct MainView: View {
             CheckSection()
         }
         .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(Theme.background)
         .toolbar {
             ToolbarItem {
                 Button { Task { await model.refresh() } } label: {
@@ -101,22 +113,30 @@ struct StatusSection: View {
 
     var body: some View {
         Section("Status (read only)") {
-            LabeledContent("Alarms", value: alarm.allClear ? "All clear" : "Smoke, CO or heat reported")
-            LabeledContent("Room", value: roomName ?? "Unknown")
-            LabeledContent("Battery", value: batteryText)
+            row("Alarms", "bell", value: alarm.allClear ? "All clear" : "Smoke, CO or heat reported")
+            row("Room", "house", value: roomName ?? "Unknown")
+            row("Battery", "battery.75", value: batteryText)
             if let replaceBy = alarm.replaceBy {
-                LabeledContent("Replace by", value: replaceBy.formatted(date: .abbreviated, time: .omitted))
+                row("Replace by", "calendar", value: replaceBy.formatted(date: .abbreviated, time: .omitted))
             }
             if let test = alarm.lastManualTest {
-                LabeledContent("Last manual test", value: test.formatted(date: .abbreviated, time: .shortened))
+                row("Last manual test", "hand.tap", value: test.formatted(date: .abbreviated, time: .shortened))
             }
-            LabeledContent("Model", value: alarm.model ?? "Unknown")
-            LabeledContent("Firmware", value: alarm.softwareVersion ?? "Unknown")
+            row("Model", "smoke", value: alarm.model ?? "Unknown")
+            row("Firmware", "cpu", value: alarm.softwareVersion ?? "Unknown")
             let failed = alarm.selfTests.filter { !$0.passed }.map(\.part)
-            LabeledContent("Self tests", value: alarm.selfTests.isEmpty ? "Unknown"
+            row("Self tests", "checkmark.shield", value: alarm.selfTests.isEmpty ? "Unknown"
                            : failed.isEmpty ? "All \(alarm.selfTests.count) passed"
                            : "Failed: \(failed.joined(separator: ", "))")
-            LabeledContent("Server record saved", value: alarm.record.storedAt.formatted(date: .abbreviated, time: .standard))
+            row("Server record saved", "clock.arrow.circlepath", value: alarm.record.storedAt.formatted(date: .abbreviated, time: .standard))
+        }
+    }
+
+    private func row(_ title: String, _ symbol: String, value: String) -> some View {
+        LabeledContent {
+            Text(value)
+        } label: {
+            Label(title, systemImage: symbol)
         }
     }
 
@@ -134,14 +154,14 @@ struct SettingsSection: View {
 
     var body: some View {
         Section {
-            toggle("Pathlight", value: alarm.pathlight, help: "Lights the way when you walk by in the dark.") { .pathlight($0) }
-            toggle("Nightly Promise", value: alarm.nightlyPromise, help: "A short green glow when the lights go off, to show all is well.") { .nightlyPromise($0) }
-            picker("Brightness", value: alarm.brightness, options: Brightness.allCases, label: \.label) { .brightness($0) }
-            toggle("Steam Check", value: alarm.steamCheck, help: "Fewer false alarms from shower steam.") { .steamCheck($0) }
-            toggle("Heads-Up", value: alarm.headsUp, help: "A spoken early warning before the full alarm.") { .headsUp($0) }
-            picker("Spoken language", value: alarm.language, options: SpokenLanguage.allCases, label: \.label) { .language($0) }
+            toggle("Pathlight", "figure.walk.motion", value: alarm.pathlight, help: "Lights the way when you walk by in the dark.") { .pathlight($0) }
+            toggle("Nightly Promise", "moon.stars", value: alarm.nightlyPromise, help: "A short green glow when the lights go off, to show all is well.") { .nightlyPromise($0) }
+            picker("Brightness", "sun.max", value: alarm.brightness, options: Brightness.allCases, label: \.label) { .brightness($0) }
+            toggle("Steam Check", "drop", value: alarm.steamCheck, help: "Fewer false alarms from shower steam.") { .steamCheck($0) }
+            toggle("Heads-Up", "speaker.wave.2", value: alarm.headsUp, help: "A spoken early warning before the full alarm.") { .headsUp($0) }
+            picker("Spoken language", "globe", value: alarm.language, options: SpokenLanguage.allCases, label: \.label) { .language($0) }
             if !model.rooms.isEmpty {
-                picker("Room", value: model.rooms.first(where: { $0.id == alarm.roomID }), options: model.rooms, label: \.name) {
+                picker("Room", "house", value: model.rooms.first(where: { $0.id == alarm.roomID }), options: model.rooms, label: \.name) {
                     .room(whereID: $0.id)
                 }
             }
@@ -159,19 +179,21 @@ struct SettingsSection: View {
         }
     }
 
-    private func toggle(_ title: String, value: Bool?, help: String, change: @escaping (Bool) -> SettingChange) -> some View {
+    private func toggle(_ title: String, _ symbol: String, value: Bool?, help: String, change: @escaping (Bool) -> SettingChange) -> some View {
         Toggle(isOn: Binding(get: { value ?? false }, set: { pending = change($0) })) {
-            Text(title)
+            Label(title, systemImage: symbol)
             Text(value == nil ? "Unknown on the server" : help)
         }
     }
 
-    private func picker<T: Hashable>(_ title: String, value: T?, options: [T], label: KeyPath<T, String>, change: @escaping (T) -> SettingChange) -> some View {
-        Picker(title, selection: Binding<T?>(get: { value }, set: { if let new = $0, new != value { pending = change(new) } })) {
+    private func picker<T: Hashable>(_ title: String, _ symbol: String, value: T?, options: [T], label: KeyPath<T, String>, change: @escaping (T) -> SettingChange) -> some View {
+        Picker(selection: Binding<T?>(get: { value }, set: { if let new = $0, new != value { pending = change(new) } })) {
             if value == nil { Text("Unknown").tag(T?.none) }
             ForEach(options, id: \.self) { option in
                 Text(option[keyPath: label]).tag(Optional(option))
             }
+        } label: {
+            Label(title, systemImage: symbol)
         }
     }
 }
@@ -201,7 +223,7 @@ struct CheckSection: View {
                         .textSelection(.enabled)
                 } label: {
                     Label(step.name, systemImage: step.passed ? "checkmark.circle.fill" : "xmark.octagon.fill")
-                        .foregroundStyle(step.passed ? Color.green : Color.red)
+                        .foregroundStyle(step.passed ? Theme.ok : Theme.alarm)
                 }
             }
             Button("Check the API") { Task { await model.runCheck() } }
