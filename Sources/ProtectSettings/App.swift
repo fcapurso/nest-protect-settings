@@ -14,6 +14,7 @@ struct ProtectSettingsApp: App {
     var body: some Scene {
         Window("Protect", id: "main") {
             ContentView()
+                .tint(Theme.accent)
                 .environmentObject(model)
                 .frame(minWidth: 560, minHeight: 640)
         }
