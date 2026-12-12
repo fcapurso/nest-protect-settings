@@ -41,6 +41,20 @@ release-notes-without-separator
 The specifying session has already created this worktree, with this plan and the backlog
 edit committed, so do not run the command again. Work in `../nps-release-notes`.
 
+## Global Constraints
+
+- No Swift file changes, and no change to how a release is tagged or what it publishes
+  besides the notes.
+- The promote pipeline still fails when a version has no notes: keep the `grep` check
+  that follows the cut in `promote.yml`.
+
+## Traps
+
+- `scripts/release-notes.test.sh` must fail on `main` as it is: the old awk copies the
+  `---` after 0.1.0. Check 2 proves it. Do not weaken the fixture to make it pass.
+- `promote.yml` checks out the release commit before this step, so the script is read
+  from that commit. That is intended.
+
 ## File Structure
 
 | File | Change |
