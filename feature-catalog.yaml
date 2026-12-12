@@ -175,15 +175,21 @@
     - docs/project-brief.md
 - id: release-notes-without-separator
   title: Release notes end cleanly
-  status: idea
+  status: shipped
   type: bug
   layer: product
   value: The 0.1.0 release page ends with a stray line, because the promote pipeline
     copies the separator below the version's notes in RELEASES.md. Readers of a release
     see only the notes.
-  acceptanceCriteria: []
-  modules: []
-  refs: []
+  acceptanceCriteria:
+    - The notes the promote pipeline publishes for a version end with that version's
+      last line of text, with no separator and no Checked on staging line.
+    - A test in the unit stage fails when the separator would be copied.
+  modules:
+    - scripts/release-notes.sh
+    - .github/workflows/promote.yml
+  refs:
+    - docs/superpowers/plans/2026-12-12-release-notes-without-separator.md
 # Filippo, /scope on 2026-12-12. Google's photos and logos are not used: the device is an
 # original drawing, which keeps the repository clear of Google's copyright and trademarks.
 - id: simple-good-looking-app
