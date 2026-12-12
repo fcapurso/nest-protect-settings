@@ -49,7 +49,7 @@ To build it yourself instead, clone the repository and run `scripts/build-app.sh
 
 ## How it works
 
-The app has two parts. `ProtectCore` is plain Swift with no user interface: it signs in, reads the account's records and sends changes. It builds and tests on macOS and Linux. `ProtectSettings` is the SwiftUI app around it, with the Keychain storage. Pushing a version tag builds the app on GitHub's macOS runners and publishes it as a disk image on the release.
+The app has two parts. `ProtectCore` is plain Swift with no user interface: it signs in, reads the account's records and sends changes. It builds and tests on macOS and Linux. `ProtectSettings` is the SwiftUI app around it, with the Keychain storage. Each release is built on GitHub's macOS runners by the promote pipeline, which tags the release and publishes the app as a disk image.
 
 Sign-in has three steps. The pasted issue_token URL and cookies get a Google access token. That token gets a service token from Google's Nest auth proxy, and the service token opens a session on home.nest.com. Google rotates some cookies on each sign-in, so the app saves the new ones back to the Keychain.
 
@@ -76,6 +76,7 @@ To remove your sign-in from the Mac, use Forget Google sign-in in the app menu.
 ## Where to go next
 
 - [docs/project-brief.md](docs/project-brief.md): why this exists and what it deliberately leaves out.
+- [RELEASES.md](RELEASES.md): what changed in each release.
 - [NOTICE](NOTICE): credits and the ha-nest-protect licence.
 - Contributions and forks are welcome. Never put serial numbers, MAC addresses, tokens, cookies or traffic captures in an issue, a pull request or a commit.
 - Licence: MIT, in [LICENSE](LICENSE).

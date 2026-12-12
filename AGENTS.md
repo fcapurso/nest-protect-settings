@@ -42,6 +42,7 @@ Do not read these at session start. Read the one that matches the work:
 | `.claude/framework/DECISIONS.md` | Before changing how the framework works. |
 | `.claude/framework/doc-architecture.md` | Before adding a document, or describing current state in prose. |
 | `NOTICE` | Before porting more from ha-nest-protect. Its MIT notice must stay. |
+| `.github/workflows/promote.yml` | Before changing how a release is tagged, built or published. |
 
 Area rules under `.claude/rules/` reach you without asking, when you first touch a file
 in their area: Claude Code loads the rule whose `paths:` header covers the file. Cursor
@@ -56,7 +57,7 @@ to change code in an area and have not seen its rule, read it.
 swift test                    # core tests, macOS or Linux, no network
 scripts/build-app.sh          # macOS only, writes build/Settings for Nest Protect.app
 scripts/make-dmg.sh           # macOS only, after build-app.sh, writes the release disk image
-git tag v0.1.0 && git push origin v0.1.0   # release: release.yml builds and publishes the .dmg
+/release                      # drafts the notes, then prints the promote trigger. Never run the trigger yourself
 npm --prefix .tropis test     # framework checks
 ```
 

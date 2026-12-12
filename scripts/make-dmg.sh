@@ -5,7 +5,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 APP_NAME="Settings for Nest Protect"
-VERSION="${VERSION:-0.1.0}"
+VERSION="${VERSION:-$(tr -d '[:space:]' < VERSION)}"
 APP="build/$APP_NAME.app"
 DMG="build/Settings-for-Nest-Protect-$VERSION.dmg"
 
