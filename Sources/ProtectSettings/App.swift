@@ -26,5 +26,11 @@ struct ProtectSettingsApp: App {
             }
             CommandGroup(replacing: .newItem) {}
         }
+        MenuBarExtra {
+            MenuBarContent().environmentObject(model)
+        } label: {
+            MenuBarLabel().environmentObject(model)
+        }
+        .menuBarExtraStyle(.menu)
     }
 }

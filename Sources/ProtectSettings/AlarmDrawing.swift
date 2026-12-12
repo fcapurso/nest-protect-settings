@@ -1,18 +1,19 @@
 import ProtectCore
 import SwiftUI
 
-/// How the alarm is, as one colour. Red when smoke, CO or heat is reported, amber when
-/// the battery is not healthy or a self test failed, green otherwise.
+/// How the alarm is, as one colour, from `AlarmHealth` in the core.
 enum RingState {
     case ok, warning, alarm
 
     init(alarm: SmokeAlarm) {
-        if !alarm.allClear {
-            self = .alarm
-        } else if alarm.batteryHealthy == false || alarm.selfTests.contains(where: { !$0.passed }) {
-            self = .warning
-        } else {
-            self = .ok
+        self.init(health: AlarmHealth(alarm: alarm))
+    }
+
+    init(health: AlarmHealth) {
+        switch health {
+        case .ok: self = .ok
+        case .warning: self = .warning
+        case .alarm: self = .alarm
         }
     }
 

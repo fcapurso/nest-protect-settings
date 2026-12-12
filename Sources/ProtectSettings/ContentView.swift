@@ -18,9 +18,6 @@ struct ContentView: View {
                 MainView()
             }
         }
-        .task {
-            if model.phase == .loading { await model.refresh() }
-        }
     }
 }
 
