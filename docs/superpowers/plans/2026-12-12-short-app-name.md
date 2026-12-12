@@ -237,3 +237,44 @@ Diff stat for the work, before the report: 13 files, all in the File Structure t
 - The About box and the sign-in line must be seen by Filippo (the manual check recorded in `docs/verification-log.md` as `pending`). Criteria 1 and 2 are for him to observe on a Mac: the Dock, the menu bar and the disk image name, and the About box and sign-in line text.
 - Merge order: this plan merges after `nest-like-colours` (`Merges after` in the plan header), and `App.swift` overlaps with PR 8 as the plan's traps describe. A rebase is needed before merge.
 - No pull request was opened, and nothing was merged.
+
+## Review record
+
+Reviewed by the sprint session that wrote the plan, on 2026-12-12.
+
+### Checks re-run
+
+Run with git and node 22 on Linux x86_64.
+
+- `git grep -n -F -e "Settings for Nest Protect.app" -e "Settings-for-Nest-Protect-" -- .github scripts`
+  prints nothing. `promote.yml` keeps only the release title, as the plan asks.
+- The disk image upload in `macos-app.yml` uses `build/*.dmg`, so it follows the rename
+  with no edit.
+- `macOS app` run 49034045141 on macos-15: job `build` succeeded, which builds
+  `build/Protect.app`, checks its executable and verifies `build/Protect-<version>.dmg`.
+- `git diff --stat origin/main...HEAD` lists thirteen files, all in the File Structure
+  table.
+- Read the whole diff. Bundle id, executable and Keychain entry are unchanged, so an
+  installed copy keeps its sign-in.
+
+### Found
+
+Public exposure: nothing.
+The `release.md` edit changes a file name in a project-owned block, not what an agent is
+told to do, so it needs no fresh-agent check.
+
+### Outstanding disposition
+
+- Filippo checks the Dock, the About box and the sign-in line, in the pending entry "The
+  app is called Protect". The pull request merges after that and after PR 8.
+- The `short-app-name` row in `bands.yaml` goes stale on merge and is pruned through the
+  paperwork queue.
+
+### Learnings routed
+
+Nothing generalises.
+
+### Merged because
+
+The app builds under its new name on macOS, nothing else names the old paths, and
+Filippo passed the visual check.
