@@ -155,7 +155,7 @@
 # the code as the one exception to the rule of no Google identifiers.
 - id: easy-google-sign-in
   title: Sign in with Google inside the app
-  status: shaped
+  status: shipped
   type: improvement
   layer: product
   value: Filippo signs in once in a window of the app, the way he signs in to Google
@@ -170,9 +170,14 @@
     - The old paste method stays available as a fallback.
     - Nothing from the sign-in page is kept after the window closes, and the lasting
       token is kept only in the Keychain.
-  modules: []
+  modules:
+    - Sources/ProtectCore/GoogleAccount.swift
+    - Sources/ProtectSettings/GoogleSignInView.swift
+    - Sources/ProtectSettings/PlainTLSTransport.swift
+    - Sources/ProtectSettings/Keychain.swift
   refs:
     - docs/project-brief.md
+    - docs/superpowers/plans/2026-12-12-easy-google-sign-in.md
 - id: release-notes-without-separator
   title: Release notes end cleanly
   status: shipped
