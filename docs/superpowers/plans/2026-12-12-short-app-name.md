@@ -208,7 +208,7 @@ Each command was run in `/home/claude/nps-short-name`. Tools: git 2.43.0, node v
    - `Sources/ProtectSettings/App.swift:26` (the About credits)
    - `Sources/ProtectSettings/GoogleSignInView.swift:75` (the sign-in header line)
 4. `git diff origin/main...HEAD -- NOTICE Sources/ProtectCore Sources/ProtectSettings/Keychain.swift` printed nothing, 0 bytes.
-5. `npm --prefix .tropis test` (jest, Node v22.23.5): 15 of 15 suites and 96 of 96 tests passed, exit 0. The plan expected the review-record guard might fail until review. It did not fail. I did not check why it passed, so the reviewer should confirm that the guard covers this plan.
+5. `npm --prefix .tropis test` (jest, Node v22.23.5): 15 of 15 suites and 96 of 96 tests passed, exit 0. Run before this report was committed: 15 of 15 suites passed, 96 of 96 tests. Run after the report was committed, as the plan requires: 14 of 15 suites and 95 of 96 tests passed. The one failure is `guards/review-record.test.js`, `gives every executed plan a review record`: `2026-12-12-short-app-name.md: a handover report and no review record`. That is the failure the plan expects until review writes the record.
 6. `git diff --stat origin/main...HEAD` lists 13 files. Every file is in the File Structure table, plus the plan file and `docs/verification-log.md`, which the table also lists.
 2. macOS app run `49034045141` on head `333df5a`, job `build`: conclusion `success`. URL: https://github.com/fcapurso/nest-protect-settings/actions/runs/49034045141. The check for the new app and disk image paths in that workflow also passed.
 
