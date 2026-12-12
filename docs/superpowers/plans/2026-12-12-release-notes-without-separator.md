@@ -265,3 +265,19 @@ Nothing found. The plan's text matched the files. Check 2 behaved as the plan pr
 
 - Re-run of checks 1 to 5 after this report's commit, and the push. Results are in the executor's reply.
 - Not done, as instructed: no pull request, no merge, no other branch touched.
+
+### Check 4 after this report's commit (02895ad)
+
+Re-run on the pushed commit: `npm --prefix .tropis test` gives `Tests: 1 failed, 93 passed, 94 total`. The failing test is `guards/review-record.test.js`, "gives every executed plan a review record". Its message:
+
+```
+- Expected  - 1
++ Received  + 3
++   "2026-12-12-release-notes-without-separator.md: a handover report and no review record",
+```
+
+Cause: `.tropis/scripts/review-records.js` fails any plan that has `## Handover report` and no `## Review record` when the check runs off `main`, and on a pull request. The plan did not foresee this. Check 4 passed before the report was committed, and fails after it. The plan's own checks cannot all pass on this branch as written.
+
+I did not add a `## Review record`. Writing it is the reviewing session's step (handover 5 in the workflow), and writing it here would be approving my own work. Needs a decision from the parent: the reviewer writes the review record before merge, or the guard is changed for plans awaiting review. Note that on a pull request the same guard also runs in CI and would stay red until a review record exists.
+
+Checks 1, 2, 3 and 5 still pass on 02895ad (check 5 now counts 435 insertions because of this report).
