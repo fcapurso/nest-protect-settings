@@ -46,6 +46,7 @@ alarm-picture-and-icons:
   valueWhy: "Pictures make the screen faster to read, but the app already works without them."
   effort: 3
   effortWhy: "An original drawing of the alarm and a set of icons has to be made, then placed on each row."
+  bundle: app-looks
   verdict: "Worth doing with the other looks items. The drawing must stay original, so no Google artwork."
   seen:
     status: idea
@@ -67,6 +68,7 @@ menu-bar-status:
   valueWhy: "Seeing the alarm's state without opening a window is the main daily use once settings are set."
   effort: 3
   effortWhy: "The app becomes a menu bar app that keeps running and reads on a schedule."
+  bundle: background-app
   verdict: "Do next. Shaping must decide how often it reads, since every read signs in to Google."
   seen:
     status: idea
@@ -77,6 +79,7 @@ nest-like-colours:
   valueWhy: "A familiar palette helps, but no task depends on it."
   effort: 1
   effortWhy: "A handful of colour values in the SwiftUI views."
+  bundle: app-looks
   verdict: "Small and safe once the palette avoids Google's logos. Best done with the other looks items."
   seen:
     status: idea
@@ -87,6 +90,7 @@ problem-notifications:
   valueWhy: "A low battery, a failed self test or a dead API is what Filippo most needs to hear about."
   effort: 3
   effortWhy: "Notification permission, change detection between reads, and the API failure case."
+  bundle: background-app
   verdict: "Do next, after the menu bar app, which gives it a process that keeps running."
   seen:
     status: idea
@@ -108,6 +112,7 @@ replace-by-reminder:
   valueWhy: "The replace-by date is years away and the alarm itself warns near its end of life."
   effort: 1
   effortWhy: "One more check once notifications exist."
+  bundle: background-app
   verdict: "Leave it until the replace-by date is within a year, or until notifications ship and it costs almost nothing."
   seen:
     status: idea
@@ -139,6 +144,7 @@ simple-good-looking-app:
   valueWhy: "Filippo wants to change a setting without reading, which is the point of the app."
   effort: 3
   effortWhy: "A redesign of the main window's layout, size depends on the answer below."
+  bundle: app-looks
   verdict: "Decide first: what should the main window look like, which controls and how much text stay? Without that it has no criteria to plan against."
   seen:
     status: idea
