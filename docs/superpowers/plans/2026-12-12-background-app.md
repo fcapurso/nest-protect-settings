@@ -256,3 +256,41 @@ Append `## Handover report` to this file with the six sections of
 `.claude/rules/planning.md`, *Every plan ends with a handover report*, including the
 symbols chosen and the run URL, commit it, and push. Do not open a pull request and do
 not merge.
+
+## Handover report
+
+### Task completion
+
+Tasks 1 to 7 done. The code is in commit 47a7239, and this report is the commit after it.
+
+### Verification results
+
+Run on Linux x86_64 with git and Node, and on the `macOS app` workflow (GitHub macOS runner, Apple's Swift toolchain).
+
+1. `macOS app` on 47a7239: job `build` concluded `success`, first run, no fixes needed. https://github.com/fcapurso/nest-protect-settings/actions/runs/49038722925
+2. No Swift toolchain on Linux (`which swift` printed nothing). The macOS log shows `Test Suite 'WatchTests' passed ... Executed 13 tests, with 0 failures` and `Executed 32 tests, with 0 failures` in total.
+3. `npm --prefix .tropis test`: `Test Suites: 15 passed, 15 total`, `Tests: 97 passed, 97 total`.
+4. `git diff --stat origin/main...HEAD` lists 12 files: Watch.swift, WatchTests.swift, AlarmDrawing.swift, AppModel.swift, MenuBar.swift, Notifier.swift, App.swift, ContentView.swift, feature-catalog.yaml, verification-log.md, this plan, BOARD.md. All are in the File Structure table.
+5. The `URLSession|apply(` grep printed nothing.
+6. The `import SwiftUI|AppKit|UserNotifications` grep on `Sources/ProtectCore` printed nothing.
+
+### Scope
+
+Worktree used: `/home/claude/nps-bg`, no other checkout touched.
+
+### Judgment calls
+
+- Symbols: `checkmark.shield` (ok, template), `questionmark.circle` (not read, template), `exclamationmark.triangle.fill` in system orange (warning) and `flame.fill` in system red (alarm), both non-template. The menu bar label sits on the system bar, so I used `NSColor.systemOrange` and `.systemRed` rather than `Theme.warning` and `Theme.alarm`, whose dark-mode values are tuned for the window card and are not adaptive once baked into a non-template image. Filippo may prefer the Theme colours.
+- `NoticeTracker` keeps the health streak and failure streak apart: a failed read does not end the health streak, a `.read` of any health ends the failure streak.
+- The notifier also checks `authorizationStatus == .authorized` before posting, so a refused permission posts nothing. It asks only once per run.
+- Reads that reach `.ready` with no alarm in the snapshot record nothing.
+- "Could not read" shows when the phase is `.failed` and a sign-in exists.
+- `AlarmHealth` is the single rule; `RingState` gained `init(health:)` and `init(alarm:)` goes through it.
+
+### What the plan got wrong
+
+Nothing that blocked. Closing the window not quitting the app could not be confirmed from the code, because there is no `applicationShouldTerminateAfterLastWindowClosed` anywhere and the behaviour is SwiftUI's default with a `MenuBarExtra` scene. I added no delegate. The manual check should confirm it.
+
+### Outstanding
+
+The manual check in `docs/verification-log.md` is still `pending` and needs Filippo on his Mac, including that closing the window leaves the menu bar icon, and the first notification permission prompt. The overlap with `plan/short-app-name` in `App.swift` is for the reviewer: only the `MenuBarExtra` scene was added after the `Window` scene.
