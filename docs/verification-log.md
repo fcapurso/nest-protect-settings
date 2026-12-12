@@ -31,6 +31,22 @@ recorded through `/manual-check`. Newest first.
 
 ## Entries
 
+### 2026-12-12 — The app is called Protect (visual)
+
+- **Change:** `plan/short-app-name`, the disk image the `macOS app` workflow builds for it, on Filippo's Mac
+- **Pre-conditions:** the old app removed from Applications, this build installed from its disk image
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Open the disk image | The volume and the app are both named Protect |
+| 2 | Open the app and look at the Dock and the menu bar | Both say Protect |
+| 3 | Choose About Protect in the app menu | The About box says Protect, with the line Settings for Nest Protect, not affiliated with Google |
+| 4 | Choose Forget Google sign-in, then look at the sign-in screen | Under Sign in it says Settings for Nest Protect, not affiliated with Google |
+
+- **Result:** pending
+- **Notes:** step 4 signs you out, so sign in again afterwards
+- **Closes:** `short-app-name` — criteria 1 and 2
+
 ### 2026-12-12 — Sign in with Google inside the app (interactive)
 
 - **Change:** `in-app-google-sign-in`, the app built by the `macOS app` workflow on Filippo's Mac

@@ -234,7 +234,7 @@
 # ruled out as too likely to look official and draw a trademark claim.
 - id: short-app-name
   title: Call the app Protect
-  status: shaped
+  status: building
   type: improvement
   layer: product
   value: The app shows the short name Protect in the Dock and menu bar, instead of the
@@ -247,6 +247,7 @@
   modules: []
   refs:
     - docs/project-brief.md
+    - docs/superpowers/plans/2026-12-12-short-app-name.md
 # Filippo, /scope on 2026-12-12. Items 1 to 3 need the app to keep running, as a menu bar
 # app, which changes the brief's "started only when needed". Shaping decides how often it
 # may read, since every read signs in to Google.
