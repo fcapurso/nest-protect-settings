@@ -1,0 +1,3 @@
+# How Tropis keeps this project's README. Change it with /refresh-readme <level>.
+level: writes          # writes · suggests · manual
+refreshedAt: ""        # the commit the README was last refreshed at; empty until then

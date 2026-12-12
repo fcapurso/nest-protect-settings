@@ -1,0 +1,56 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .tropis/hooks/capture-at-write.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .tropis/hooks/capture-at-write.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .tropis/hooks/capture-at-merge.sh",
+            "if": "Bash(gh pr merge *)"
+          },
+          {
+            "type": "command",
+            "command": "bash .tropis/hooks/framework-commit-check.sh",
+            "if": "Bash(git commit *)"
+          },
+          {
+            "type": "command",
+            "command": "bash .tropis/hooks/branch-in-worktree.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash .tropis/hooks/public-exposure-check.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*__(interrupt_session|archive_session)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .tropis/hooks/own-session-guard.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

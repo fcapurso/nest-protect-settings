@@ -1,0 +1,653 @@
+# Tropis's pipeline. Replaced on update. To own it, copy this file to
+# project-pipeline.yml and point pipeline.yml at that copy.
+
+name: Tropis pipeline
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version for the pipeline
+        type: string
+        default: '22'
+
+# npm cache: a job that installs packages, or runs the project's commands that may,
+# restores ~/.npm keyed on the project's lock files, and only when one exists, so a
+# project without one runs as before. The plan job installs the framework's packages
+# for the framework checks and keys its cache on .tropis/package-lock.json, apart from
+# the project's key. The gate installs nothing and leaves it off: every job keyed on
+# the same lock files shares one key, so an empty cache saved by a job that installs
+# nothing would be the one every stage restored.
+# Installed packages: each job that runs a project script (plan only when its
+# framework step will run pipeline/framework.sh) restores what
+# pipeline/install.sh installed, keyed on the project's lock files, install.sh,
+# pipeline/keep.txt, the runner and the Node version (pipeline.mjs keep), and on an
+# exact hit sets TROPIS_PACKAGES_READY so install.sh does not run. No restore-keys: a
+# changed lock file installs from scratch.
+# Runner: every job runs where the repository variable TROPIS_RUNS_ON says — a
+# label, or a JSON list or object as runs-on takes it — and on ubuntu-latest when it
+# is unset or empty, or the repository is public, where a runner of your own would
+# run any fork's code. The operator guide's pipeline section says how to choose.
+jobs:
+  plan:
+    # A push, or a pull request's event other than its close, once the pull request
+    # is not a draft: a draft's pushes start no job, and marking it ready starts the
+    # run. Not the daily or by-hand sweep, which runs branch-sweep alone.
+    if: ${{ github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.pull_request.draft != true) }}
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    # The check for code that already passed reads this repository's runs and the pull
+    # request a commit merged from. In a private repository that needs these grants,
+    # and the workflow that calls this one must grant them too.
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      framework: ${{ steps.plan.outputs.framework }}
+      framework-result: ${{ steps.framework.outcome }}
+      gated: ${{ steps.gate.outputs.gated }}
+      sanity: ${{ steps.plan.outputs.sanity }}
+      unit: ${{ steps.plan.outputs.unit }}
+      integration: ${{ steps.plan.outputs.integration }}
+      end-to-end: ${{ steps.plan.outputs.end-to-end }}
+      end-to-end-on: ${{ steps.plan.outputs.end-to-end-on }}
+      deploy: ${{ steps.plan.outputs.deploy }}
+      lines: ${{ steps.plan.outputs.lines }}
+      environment: ${{ steps.plan.outputs.environment }}
+      branch: ${{ steps.plan.outputs.branch }}
+      prose: ${{ steps.plan.outputs.prose }}
+      create: ${{ steps.plan.outputs.create }}
+      sweep: ${{ steps.sweep.outputs.sweep }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # Whether a push may sweep: branch-sweep starts on a push only when the project
+      # lists its environments. A job's if cannot test whether a file exists. First, so
+      # a failed plan step does not hide it.
+      - id: sweep
+        run: |
+          if [ -f pipeline/branch/list.sh ]; then
+            echo "sweep=run" >> "$GITHUB_OUTPUT"
+          else
+            echo "sweep=skipped" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('.tropis/package-lock.json') != '' && 'npm' || '' }}
+          cache-dependency-path: .tropis/package-lock.json
+      - id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            environment=$(node .tropis/scripts/pipeline.mjs environment "$HEAD_REF")
+            echo "environment=$environment" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base="$PR_BASE"
+            head="$PR_HEAD"
+          else
+            base="$PUSH_BEFORE"
+            head="$PUSH_SHA"
+          fi
+          # A commit whose code already passed lets the plan skip the four stages.
+          # Only a push to an open pull request, a draft marked ready (not its
+          # opening or reopening, which follow a closed run that removed the
+          # environment) and the push to main.
+          passed=""
+          if [ "$EVENT_NAME" = "pull_request" ] && { [ "$ACTION" = "synchronize" ] || [ "$ACTION" = "ready_for_review" ]; }; then
+            passed=$(node .tropis/scripts/pipeline.mjs passed --branch "$HEAD_REF" --repository "$HEAD_REPO" --summary "$GITHUB_STEP_SUMMARY")
+          elif [ "$EVENT_NAME" = "push" ]; then
+            passed=$(node .tropis/scripts/pipeline.mjs passed --merged "$PUSH_SHA" --summary "$GITHUB_STEP_SUMMARY")
+          fi
+          passed_args=()
+          if [ -n "$passed" ]; then
+            # The merged branch is usually deleted by now; plan falls back if the host cannot serve the commit.
+            git fetch --no-tags --quiet origin "$passed" || true
+            passed_args=(--passed "$passed")
+          fi
+          pr_args=()
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            pr_args=(--action "$ACTION")
+            if [ "$ACTION" = "synchronize" ]; then
+              # A force push can leave the old head unfetched; it then plans as unknown.
+              git fetch --no-tags --quiet origin "$PUSH_BEFORE" || true
+              pr_args+=(--before "$PUSH_BEFORE")
+              # A cancelled earlier run may have cut its creation of the environment short.
+              cancelled_create=$(node .tropis/scripts/pipeline.mjs cancelled-create --branch "$HEAD_REF" --repository "$HEAD_REPO" --summary "$GITHUB_STEP_SUMMARY")
+              if [ "$cancelled_create" = "yes" ]; then
+                pr_args+=(--cancelled-create)
+              fi
+            fi
+          fi
+          lines=$(node .tropis/scripts/pipeline.mjs plan --base "$base" --head "$head" --event "$EVENT_NAME" "${pr_args[@]}" "${passed_args[@]}")
+          branch=$(printf '%s\n' "$lines" | sed -n 's/^branch=//p')
+          if [ -z "$branch" ]; then
+            echo "plan: no branch line" >&2
+            exit 1
+          fi
+          {
+            echo "branch=$branch"
+            echo "lines<<PLAN_EOF"
+            printf '%s\n' "$lines"
+            echo "PLAN_EOF"
+            printf '%s\n' "$lines"
+          } >> "$GITHUB_OUTPUT"
+      # The installed packages, only where the framework step will run
+      # pipeline/framework.sh: run framework runs no project script without it.
+      - id: keep
+        if: ${{ steps.plan.outputs.framework == 'run' && hashFiles('pipeline/framework.sh') != '' }}
+        run: node .tropis/scripts/pipeline.mjs keep >> "$GITHUB_OUTPUT"
+      - id: kept
+        if: ${{ steps.keep.outputs.key != '' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.keep.outputs.paths }}
+          key: ${{ steps.keep.outputs.key }}
+      - if: ${{ steps.kept.outputs.cache-hit == 'true' }}
+        run: echo "TROPIS_PACKAGES_READY=true" >> "$GITHUB_ENV"
+      # The framework checks, in this job rather than one of their own, so a run pays
+      # for one job before its stages. Skipped when the plan says framework=skipped: a
+      # push whose files are those its pull request's green run checked. The stages
+      # read this step's outcome as framework-result.
+      - id: framework
+        if: ${{ steps.plan.outputs.framework == 'run' }}
+        run: |
+          npm --prefix .tropis ci
+          node .tropis/scripts/pipeline.mjs run framework
+      # The gate, in this job, when the plan starts no stage job: the run then bills
+      # one job. It writes gated=yes only when the gate passed and deploys nothing, and
+      # the gate job is then skipped, which the required check pipeline / gate counts
+      # as passing. Anything else, a failed framework step included, leaves gated unset
+      # and the gate job decides as it always did.
+      - id: gate
+        name: gate
+        if: ${{ !cancelled() && steps.plan.outputs.branch != '' && steps.plan.outputs.sanity != 'run' && steps.plan.outputs.unit != 'run' && steps.plan.outputs.integration != 'run' && steps.plan.outputs.end-to-end != 'run' && steps.plan.outputs.end-to-end-on != 'environment' && steps.framework.outcome != 'failure' }}
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BRANCH: ${{ steps.plan.outputs.branch }}
+          FRAMEWORK: ${{ steps.framework.outcome }}
+          PLAN_LINES: ${{ steps.plan.outputs.lines }}
+        run: |
+          decision=$(printf '%s\n' "$PLAN_LINES" | node .tropis/scripts/pipeline.mjs gate \
+            --plan - --event "$EVENT_NAME" --branch "$BRANCH" --summary "$GITHUB_STEP_SUMMARY" \
+            "framework=$FRAMEWORK" "sanity=skipped" "unit=skipped" \
+            "integration=skipped" "end-to-end=skipped" "end-to-end-deployed=skipped")
+          if [ "$decision" != "deploy=run" ]; then
+            echo "gated=yes" >> "$GITHUB_OUTPUT"
+          fi
+      # TROPIS_RUNS_ON is ignored in a public repository: say so, rather than run on
+      # GitHub's machines with nobody told.
+      - name: runner
+        if: ${{ !cancelled() && vars.TROPIS_RUNS_ON && github.event.repository.visibility == 'public' }}
+        run: |
+          echo "::warning::TROPIS_RUNS_ON is set, but this repository is public, so every job runs on ubuntu-latest: a runner of your own would run the code of any fork's pull request."
+          echo "TROPIS_RUNS_ON is ignored: this repository is public." >> "$GITHUB_STEP_SUMMARY"
+      # Whether the main branch is gated by the host, or the project has said why not.
+      # Last, so the outputs above are written first, and so a failed framework step
+      # does not hide the answer. A red answer, like a red framework check, fails this
+      # job and the run after the outputs are written, so every job that needs plan
+      # reads its outputs under !cancelled() and decides as it would otherwise.
+      # branch= is written only when planning succeeded.
+      - name: host
+        if: ${{ !cancelled() }}
+        run: node .tropis/scripts/pipeline.mjs host --summary "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  sanity:
+    needs: plan
+    if: ${{ !cancelled() && (needs.plan.outputs.framework-result == 'success' || needs.plan.outputs.framework == 'skipped') && needs.plan.outputs.sanity == 'run' }}
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('**/package-lock.json', '**/npm-shrinkwrap.json', '!.tropis/**', '!**/node_modules/**') != '' && 'npm' || '' }}
+          cache-dependency-path: |
+            **/package-lock.json
+            **/npm-shrinkwrap.json
+            !.tropis/**
+            !**/node_modules/**
+      - id: keep
+        run: node .tropis/scripts/pipeline.mjs keep >> "$GITHUB_OUTPUT"
+      - id: kept
+        if: ${{ steps.keep.outputs.key != '' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.keep.outputs.paths }}
+          key: ${{ steps.keep.outputs.key }}
+      - if: ${{ steps.kept.outputs.cache-hit == 'true' }}
+        run: echo "TROPIS_PACKAGES_READY=true" >> "$GITHUB_ENV"
+      - run: node .tropis/scripts/pipeline.mjs run sanity
+        env:
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}
+      # Writes the stage's coverage, per file as its test tool reported it, on the
+      # run's summary page. Nothing when the stage left no report.
+      - if: ${{ !cancelled() }}
+        run: node .tropis/scripts/coverage-summary.mjs sanity >> "$GITHUB_STEP_SUMMARY"
+      # Keeps the stage's coverage report, the test tool's whole folder, as a
+      # download on the run.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: tropis-coverage-sanity
+          path: coverage/sanity/
+          if-no-files-found: ignore
+
+  unit:
+    needs: plan
+    if: ${{ !cancelled() && (needs.plan.outputs.framework-result == 'success' || needs.plan.outputs.framework == 'skipped') && needs.plan.outputs.unit == 'run' }}
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('**/package-lock.json', '**/npm-shrinkwrap.json', '!.tropis/**', '!**/node_modules/**') != '' && 'npm' || '' }}
+          cache-dependency-path: |
+            **/package-lock.json
+            **/npm-shrinkwrap.json
+            !.tropis/**
+            !**/node_modules/**
+      - id: keep
+        run: node .tropis/scripts/pipeline.mjs keep >> "$GITHUB_OUTPUT"
+      - id: kept
+        if: ${{ steps.keep.outputs.key != '' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.keep.outputs.paths }}
+          key: ${{ steps.keep.outputs.key }}
+      - if: ${{ steps.kept.outputs.cache-hit == 'true' }}
+        run: echo "TROPIS_PACKAGES_READY=true" >> "$GITHUB_ENV"
+      - run: node .tropis/scripts/pipeline.mjs run unit
+        env:
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}
+      # Writes the stage's coverage, per file as its test tool reported it, on the
+      # run's summary page. Nothing when the stage left no report.
+      - if: ${{ !cancelled() }}
+        run: node .tropis/scripts/coverage-summary.mjs unit >> "$GITHUB_STEP_SUMMARY"
+      # Keeps the stage's coverage report, the test tool's whole folder, as a
+      # download on the run.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: tropis-coverage-unit
+          path: coverage/unit/
+          if-no-files-found: ignore
+
+  integration:
+    needs: plan
+    if: ${{ !cancelled() && (needs.plan.outputs.framework-result == 'success' || needs.plan.outputs.framework == 'skipped') && needs.plan.outputs.integration == 'run' }}
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('**/package-lock.json', '**/npm-shrinkwrap.json', '!.tropis/**', '!**/node_modules/**') != '' && 'npm' || '' }}
+          cache-dependency-path: |
+            **/package-lock.json
+            **/npm-shrinkwrap.json
+            !.tropis/**
+            !**/node_modules/**
+      - id: keep
+        run: node .tropis/scripts/pipeline.mjs keep >> "$GITHUB_OUTPUT"
+      - id: kept
+        if: ${{ steps.keep.outputs.key != '' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.keep.outputs.paths }}
+          key: ${{ steps.keep.outputs.key }}
+      - if: ${{ steps.kept.outputs.cache-hit == 'true' }}
+        run: echo "TROPIS_PACKAGES_READY=true" >> "$GITHUB_ENV"
+      - run: node .tropis/scripts/pipeline.mjs run integration
+        env:
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}
+      # Writes the stage's coverage, per file as its test tool reported it, on the
+      # run's summary page. Nothing when the stage left no report.
+      - if: ${{ !cancelled() }}
+        run: node .tropis/scripts/coverage-summary.mjs integration >> "$GITHUB_STEP_SUMMARY"
+      # Keeps the stage's coverage report, the test tool's whole folder, as a
+      # download on the run.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: tropis-coverage-integration
+          path: coverage/integration/
+          if-no-files-found: ignore
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-evidence
+          path: integration-evidence/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  end-to-end:
+    needs: plan
+    if: ${{ !cancelled() && (needs.plan.outputs.framework-result == 'success' || needs.plan.outputs.framework == 'skipped') && needs.plan.outputs.end-to-end == 'run' && needs.plan.outputs.end-to-end-on != 'environment' }}
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('**/package-lock.json', '**/npm-shrinkwrap.json', '!.tropis/**', '!**/node_modules/**') != '' && 'npm' || '' }}
+          cache-dependency-path: |
+            **/package-lock.json
+            **/npm-shrinkwrap.json
+            !.tropis/**
+            !**/node_modules/**
+      - id: keep
+        run: node .tropis/scripts/pipeline.mjs keep >> "$GITHUB_OUTPUT"
+      - id: kept
+        if: ${{ steps.keep.outputs.key != '' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.keep.outputs.paths }}
+          key: ${{ steps.keep.outputs.key }}
+      - if: ${{ steps.kept.outputs.cache-hit == 'true' }}
+        run: echo "TROPIS_PACKAGES_READY=true" >> "$GITHUB_ENV"
+      - run: node .tropis/scripts/pipeline.mjs run end-to-end
+        env:
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}
+      # Writes the stage's coverage, per file as its test tool reported it, on the
+      # run's summary page. Nothing when the stage left no report.
+      - if: ${{ !cancelled() }}
+        run: node .tropis/scripts/coverage-summary.mjs end-to-end >> "$GITHUB_STEP_SUMMARY"
+      # Keeps the stage's coverage report, the test tool's whole folder, as a
+      # download on the run.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: tropis-coverage-end-to-end
+          path: coverage/end-to-end/
+          if-no-files-found: ignore
+
+  # Opening or reopening a pull request that is not prose creates the environment,
+  # and so does the first push that gives a prose pull request other changes, once
+  # GitHub says the pull request is still open. It labels the pull request
+  # tropis-environment before it creates anything, which needs pull-requests: write.
+  # A pull request of prose alone gets none. It does not wait for the stages. One
+  # group per branch (the shared environment on a push), so the closing job can
+  # name it before anything has run: at most one of these jobs runs, a new pending
+  # job replaces an older pending one, and a running job is not cancelled.
+  # https://docs.github.com/en/actions/using-jobs/using-concurrency
+  branch-create:
+    needs: plan
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.plan.outputs.branch == 'filled' && needs.plan.outputs.create == 'run' }}
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    concurrency:
+      group: tropis-env-${{ github.repository }}-${{ github.event.pull_request.head.ref || 'shared' }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('**/package-lock.json', '**/npm-shrinkwrap.json', '!.tropis/**', '!**/node_modules/**') != '' && 'npm' || '' }}
+          cache-dependency-path: |
+            **/package-lock.json
+            **/npm-shrinkwrap.json
+            !.tropis/**
+            !**/node_modules/**
+      - id: keep
+        run: node .tropis/scripts/pipeline.mjs keep >> "$GITHUB_OUTPUT"
+      - id: kept
+        if: ${{ steps.keep.outputs.key != '' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.keep.outputs.paths }}
+          key: ${{ steps.keep.outputs.key }}
+      - if: ${{ steps.kept.outputs.cache-hit == 'true' }}
+        run: echo "TROPIS_PACKAGES_READY=true" >> "$GITHUB_ENV"
+      - run: node .tropis/scripts/pipeline.mjs branch create "$HEAD_REF" --if-open "$PR_NUMBER"
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}
+
+  # On a pull request with a filled branch slot, the end-to-end stage tests the
+  # pull request's own commit in its environment. It waits for the other stages
+  # and for the environment, then deploys and tests inside the environment's
+  # group, so no other run deploys over the environment while it is under test.
+  # The gate takes this job's result as the stage's and does not deploy again.
+  end-to-end-deployed:
+    needs: [plan, sanity, unit, integration, branch-create]
+    if: ${{ !cancelled() && needs.plan.outputs.end-to-end-on == 'environment' && (needs.plan.outputs.framework-result == 'success' || needs.plan.outputs.framework == 'skipped') && contains(fromJSON('["success","skipped"]'), needs.sanity.result) && contains(fromJSON('["success","skipped"]'), needs.unit.result) && contains(fromJSON('["success","skipped"]'), needs.integration.result) && needs.branch-create.result != 'failure' }}
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    concurrency:
+      group: tropis-env-${{ github.repository }}-${{ github.event.pull_request.head.ref || 'shared' }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('**/package-lock.json', '**/npm-shrinkwrap.json', '!.tropis/**', '!**/node_modules/**') != '' && 'npm' || '' }}
+          cache-dependency-path: |
+            **/package-lock.json
+            **/npm-shrinkwrap.json
+            !.tropis/**
+            !**/node_modules/**
+      - id: keep
+        run: node .tropis/scripts/pipeline.mjs keep >> "$GITHUB_OUTPUT"
+      - id: kept
+        if: ${{ steps.keep.outputs.key != '' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.keep.outputs.paths }}
+          key: ${{ steps.keep.outputs.key }}
+      - if: ${{ steps.kept.outputs.cache-hit == 'true' }}
+        run: echo "TROPIS_PACKAGES_READY=true" >> "$GITHUB_ENV"
+      - run: node .tropis/scripts/pipeline.mjs branch deploy "$HEAD_REF"
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}
+      - run: node .tropis/scripts/pipeline.mjs run end-to-end --branch "$HEAD_REF"
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}
+      # Writes the stage's coverage, per file as its test tool reported it, on the
+      # run's summary page. Nothing when the stage left no report.
+      - if: ${{ !cancelled() }}
+        run: node .tropis/scripts/coverage-summary.mjs end-to-end >> "$GITHUB_STEP_SUMMARY"
+      # Keeps the stage's coverage report, the test tool's whole folder, as a
+      # download on the run.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: tropis-coverage-end-to-end
+          path: coverage/end-to-end/
+          if-no-files-found: ignore
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: end-to-end-evidence
+          path: end-to-end-evidence/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # A condition with no status function is combined with success(), which is
+  # false once an empty stage was skipped. always() runs the gate anyway.
+  # A closed pull request runs no stage; branch-remove decides alone.
+  # It is skipped when the plan job already decided the gate (gated=yes): a skipped job
+  # passes the required check, and gated is written only by a gate step that passed.
+  gate:
+    needs: [plan, sanity, unit, integration, end-to-end, end-to-end-deployed]
+    # Not on a draft, as plan: a draft cannot merge, and its required check comes from
+    # the run that marking it ready starts.
+    if: ${{ always() && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.pull_request.draft != true)) && needs.plan.outputs.gated != 'yes' }}
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    outputs:
+      deploy: ${{ steps.gate.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+      - id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BRANCH: ${{ needs.plan.outputs.branch }}
+          FRAMEWORK: ${{ needs.plan.outputs.framework-result }}
+          SANITY: ${{ needs.sanity.result }}
+          UNIT: ${{ needs.unit.result }}
+          INTEGRATION: ${{ needs.integration.result }}
+          END_TO_END: ${{ needs.end-to-end.result }}
+          END_TO_END_DEPLOYED: ${{ needs.end-to-end-deployed.result }}
+          PLAN_LINES: ${{ needs.plan.outputs.lines }}
+        # The gate exits 1 when it holds the deploy, so this job is the run's required check.
+        run: |
+          decision=$(printf '%s\n' "$PLAN_LINES" | node .tropis/scripts/pipeline.mjs gate \
+            --plan - --event "$EVENT_NAME" --branch "$BRANCH" --summary "$GITHUB_STEP_SUMMARY" \
+            "framework=$FRAMEWORK" "sanity=$SANITY" "unit=$UNIT" \
+            "integration=$INTEGRATION" "end-to-end=$END_TO_END" "end-to-end-deployed=$END_TO_END_DEPLOYED")
+          echo "deploy=${decision#deploy=}" >> "$GITHUB_OUTPUT"
+
+  # !cancelled() rather than always(), so a cancelled run does not deploy.
+  # A skipped create is not a failure: a later push still deploys.
+  deploy:
+    needs: [plan, gate, branch-create]
+    if: ${{ !cancelled() && needs.gate.outputs.deploy == 'run' && needs.branch-create.result != 'failure' }}
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    concurrency:
+      group: tropis-env-${{ github.repository }}-${{ github.event.pull_request.head.ref || 'shared' }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('**/package-lock.json', '**/npm-shrinkwrap.json', '!.tropis/**', '!**/node_modules/**') != '' && 'npm' || '' }}
+          cache-dependency-path: |
+            **/package-lock.json
+            **/npm-shrinkwrap.json
+            !.tropis/**
+            !**/node_modules/**
+      - id: keep
+        run: node .tropis/scripts/pipeline.mjs keep >> "$GITHUB_OUTPUT"
+      - id: kept
+        if: ${{ steps.keep.outputs.key != '' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.keep.outputs.paths }}
+          key: ${{ steps.keep.outputs.key }}
+      - if: ${{ steps.kept.outputs.cache-hit == 'true' }}
+        run: echo "TROPIS_PACKAGES_READY=true" >> "$GITHUB_ENV"
+      - if: github.event_name == 'pull_request'
+        run: node .tropis/scripts/pipeline.mjs branch deploy "$HEAD_REF"
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}
+      - if: github.event_name != 'pull_request'
+        run: node .tropis/scripts/pipeline.mjs run deploy
+        env:
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}
+
+  # A closed pull request labelled tropis-environment starts this job alone: branch
+  # create labels a pull request before it creates its environment, so a pull
+  # request that never had one, and every pull request of a project without
+  # environments, starts no job when it closes. It decides whether the branch slot
+  # is filled and whether the pull request was prose alone, and removes the
+  # environment only when the slot is filled and it was not. A label removed by
+  # hand, or an environment made before the label existed, is the sweep's.
+  branch-remove:
+    if: ${{ github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'tropis-environment') }}
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    concurrency:
+      group: tropis-env-${{ github.repository }}-${{ github.event.pull_request.head.ref || 'shared' }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('**/package-lock.json', '**/npm-shrinkwrap.json', '!.tropis/**', '!**/node_modules/**') != '' && 'npm' || '' }}
+          cache-dependency-path: |
+            **/package-lock.json
+            **/npm-shrinkwrap.json
+            !.tropis/**
+            !**/node_modules/**
+      - id: keep
+        run: node .tropis/scripts/pipeline.mjs keep >> "$GITHUB_OUTPUT"
+      - id: kept
+        if: ${{ steps.keep.outputs.key != '' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.keep.outputs.paths }}
+          key: ${{ steps.keep.outputs.key }}
+      - if: ${{ steps.kept.outputs.cache-hit == 'true' }}
+        run: echo "TROPIS_PACKAGES_READY=true" >> "$GITHUB_ENV"
+      - id: plan
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          # The head branch may be deleted already; an unresolved head plans prose=no.
+          git fetch --no-tags --quiet origin "$PR_HEAD" || true
+          node .tropis/scripts/pipeline.mjs plan --closed --base "$PR_BASE" --head "$PR_HEAD" >> "$GITHUB_OUTPUT"
+      - if: steps.plan.outputs.branch == 'filled' && steps.plan.outputs.prose != 'yes'
+        run: node .tropis/scripts/pipeline.mjs branch remove "$HEAD_REF"
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}
+  # The net under branch-remove. A pull request closed while in merge conflict starts
+  # no run, so branch-remove never runs for it; an event can also be lost, or a removal
+  # fail. This removes, through remove.sh, each environment pipeline/branch/list.sh
+  # prints that a closed pull request names and no open one does, an hour after the
+  # close. On a push it starts only when the plan job found list.sh; daily and by hand,
+  # when plan is skipped, it always starts, and without list.sh removes nothing. On a
+  # push a failed sweep shows on the run and does not turn the main branch red.
+  branch-sweep:
+    needs: plan
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.plan.outputs.sweep == 'run')) }}
+    continue-on-error: ${{ github.event_name == 'push' }}
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    concurrency:
+      group: tropis-branch-sweep-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('**/package-lock.json', '**/npm-shrinkwrap.json', '!.tropis/**', '!**/node_modules/**') != '' && 'npm' || '' }}
+          cache-dependency-path: |
+            **/package-lock.json
+            **/npm-shrinkwrap.json
+            !.tropis/**
+            !**/node_modules/**
+      - id: keep
+        run: node .tropis/scripts/pipeline.mjs keep >> "$GITHUB_OUTPUT"
+      - id: kept
+        if: ${{ steps.keep.outputs.key != '' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.keep.outputs.paths }}
+          key: ${{ steps.keep.outputs.key }}
+      - if: ${{ steps.kept.outputs.cache-hit == 'true' }}
+        run: echo "TROPIS_PACKAGES_READY=true" >> "$GITHUB_ENV"
+      - run: node .tropis/scripts/pipeline.mjs branch sweep
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}

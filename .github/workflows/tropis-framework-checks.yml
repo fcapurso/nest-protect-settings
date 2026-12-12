@@ -1,0 +1,50 @@
+name: Framework checks
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version for the framework checks
+        type: string
+        default: '22'
+      ref:
+        description: Commit, branch or tag to check out. Empty checks out the event's ref.
+        type: string
+        default: ''
+
+# npm cache: keyed on .tropis/package-lock.json, the one lock file this job installs
+# from, apart from the project's own key.
+# Installed packages: as in tropis-pipeline.yml, only when pipeline/framework.sh exists.
+# Runner: every job runs where the repository variable TROPIS_RUNS_ON says — a
+# label, or a JSON list or object as runs-on takes it — and on ubuntu-latest when it
+# is unset or empty, or the repository is public, where a runner of your own would
+# run any fork's code. The operator guide's pipeline section says how to choose.
+jobs:
+  checks:
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    steps:
+      # Full history, so origin/main resolves on a pull request: the plan checks read
+      # it to tell the executing branch from a plan already merged.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('.tropis/package-lock.json') != '' && 'npm' || '' }}
+          cache-dependency-path: .tropis/package-lock.json
+      # run framework runs no project script without pipeline/framework.sh.
+      - id: keep
+        if: ${{ hashFiles('pipeline/framework.sh') != '' }}
+        run: node .tropis/scripts/pipeline.mjs keep >> "$GITHUB_OUTPUT"
+      - id: kept
+        if: ${{ steps.keep.outputs.key != '' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.keep.outputs.paths }}
+          key: ${{ steps.keep.outputs.key }}
+      - if: ${{ steps.kept.outputs.cache-hit == 'true' }}
+        run: echo "TROPIS_PACKAGES_READY=true" >> "$GITHUB_ENV"
+      - run: npm --prefix .tropis ci
+      - run: node .tropis/scripts/pipeline.mjs run framework

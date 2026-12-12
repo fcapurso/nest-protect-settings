@@ -1,0 +1,68 @@
+# Tropis's file, replaced on update. Started through the project's one-test.yml.
+
+name: Tropis one end-to-end test
+
+on:
+  workflow_call:
+    inputs:
+      file:
+        description: The test file to run, relative to the project root.
+        type: string
+        required: true
+      titles:
+        description: A pattern of test titles within the file. Empty runs the whole file.
+        type: string
+        required: false
+        default: ''
+      node-version:
+        description: Node.js version for the run
+        type: string
+        default: '22'
+
+# No concurrency group. GitHub keeps one pending job per group and cancels the
+# older one, so joining the environment's group could cancel a pull request's
+# pending deploy. Where the end-to-end stage takes the stage lock, this run
+# takes it too: it runs the same stage script.
+# Nothing is left behind on the host: setup-node caches nothing, installed
+# packages are restored and never saved, and no artifact is uploaded.
+# Runner: every job runs where the repository variable TROPIS_RUNS_ON says — a
+# label, or a JSON list or object as runs-on takes it — and on ubuntu-latest when it
+# is unset or empty, or the repository is public, where a runner of your own would
+# run any fork's code. The operator guide's pipeline section says how to choose.
+jobs:
+  one-test:
+    runs-on: ${{ vars.TROPIS_RUNS_ON && github.event.repository.visibility != 'public' && ((startsWith(vars.TROPIS_RUNS_ON, '[') || startsWith(vars.TROPIS_RUNS_ON, '{')) && fromJSON(vars.TROPIS_RUNS_ON) || vars.TROPIS_RUNS_ON) || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+      - id: keep
+        run: node .tropis/scripts/pipeline.mjs keep >> "$GITHUB_OUTPUT"
+      - id: kept
+        if: ${{ steps.keep.outputs.key != '' }}
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ steps.keep.outputs.paths }}
+          key: ${{ steps.keep.outputs.key }}
+      - if: ${{ steps.kept.outputs.cache-hit == 'true' }}
+        run: echo "TROPIS_PACKAGES_READY=true" >> "$GITHUB_ENV"
+      - run: node .tropis/scripts/pipeline.mjs branch ready "$BRANCH" --summary "$GITHUB_STEP_SUMMARY"
+        env:
+          BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}
+      - run: |
+          set -euo pipefail
+          args=(--branch "$BRANCH" --file "$FILE")
+          if [ -n "$TITLES" ]; then
+            args+=(--titles "$TITLES")
+          fi
+          node .tropis/scripts/pipeline.mjs run end-to-end "${args[@]}"
+        env:
+          BRANCH: ${{ github.ref_name }}
+          FILE: ${{ inputs.file }}
+          TITLES: ${{ inputs.titles }}
+          TROPIS_SECRETS: ${{ toJSON(secrets) }}

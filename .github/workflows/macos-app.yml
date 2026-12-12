@@ -1,0 +1,32 @@
+# Builds the macOS app and runs the core's tests on macOS. The pipeline runs on
+# Linux, where SwiftUI does not exist, so this is the only check that the app
+# itself compiles.
+name: macOS app
+
+on:
+  pull_request:
+    paths: ['Package.swift', 'Sources/**', 'Tests/**', 'scripts/**', '.github/workflows/macos-app.yml']
+  push:
+    branches: [main]
+    paths: ['Package.swift', 'Sources/**', 'Tests/**', 'scripts/**', '.github/workflows/macos-app.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: macos-app-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft != true }}
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: swift test
+      - run: scripts/build-app.sh
+      - run: test -x "build/Settings for Nest Protect.app/Contents/MacOS/ProtectSettings"
+      - run: scripts/make-dmg.sh
+      - run: hdiutil verify build/Settings-for-Nest-Protect-0.1.0.dmg
