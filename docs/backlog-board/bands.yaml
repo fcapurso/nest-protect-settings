@@ -40,28 +40,6 @@
 # banding is a judgment and a new idea should not turn the suite red until somebody has
 # formed one.
 
-alarm-picture-and-icons:
-  band: B
-  value: 2
-  valueWhy: "Pictures make the screen faster to read, but the app already works without them."
-  effort: 3
-  effortWhy: "An original drawing of the alarm and a set of icons has to be made, then placed on each row."
-  bundle: app-looks
-  verdict: "Worth doing with the other looks items. The drawing must stay original, so no Google artwork."
-  seen:
-    status: idea
-    blockers: []
-easy-google-sign-in:
-  band: A
-  value: 4
-  valueWhy: "Pasting values from browser developer tools is the hardest step in the app, and Filippo asked for this first."
-  effort: 4
-  effortWhy: "A Google sign-in window, the master token exchange and Keychain storage, against an undocumented flow."
-  verdict: "Do now. It removes the worst step for Filippo, and the menu bar and notification items need a sign-in that lasts for months."
-  evidence: "2026-12-12: SignInView.swift has only the paste method today."
-  seen:
-    status: shaped
-    blockers: []
 menu-bar-status:
   band: B
   value: 4
@@ -73,17 +51,6 @@ menu-bar-status:
   seen:
     status: idea
     blockers: []
-nest-like-colours:
-  band: B
-  value: 2
-  valueWhy: "A familiar palette helps, but no task depends on it."
-  effort: 1
-  effortWhy: "A handful of colour values in the SwiftUI views."
-  bundle: app-looks
-  verdict: "Small and safe once the palette avoids Google's logos. Best done with the other looks items."
-  seen:
-    status: idea
-    blockers: []
 problem-notifications:
   band: B
   value: 4
@@ -92,17 +59,6 @@ problem-notifications:
   effortWhy: "Notification permission, change detection between reads, and the API failure case."
   bundle: background-app
   verdict: "Do next, after the menu bar app, which gives it a process that keeps running."
-  seen:
-    status: idea
-    blockers: []
-release-notes-without-separator:
-  band: B
-  value: 2
-  valueWhy: "Only readers of the release page see the stray line."
-  effort: 1
-  effortWhy: "One condition in the awk script that cuts the notes."
-  verdict: "A quick fix to make before the next release."
-  evidence: "2026-12-12: the awk in promote.yml stops only at the next version heading, so any line before it is copied."
   seen:
     status: idea
     blockers: []
@@ -138,13 +94,22 @@ short-app-name:
   seen:
     status: shaped
     blockers: []
+sign-in-tips:
+  band: B
+  value: 2
+  valueWhy: "Signing in happens once every few months, but a failed first try is confusing."
+  effort: 1
+  effortWhy: "Two lines of text on the sign-in screen."
+  verdict: "A quick fix for the rough edges Filippo hit in his first sign-in."
+  seen:
+    status: idea
+    blockers: []
 simple-good-looking-app:
   band: C
   value: 3
   valueWhy: "Filippo wants to change a setting without reading, which is the point of the app."
   effort: 3
   effortWhy: "A redesign of the main window's layout, size depends on the answer below."
-  bundle: app-looks
   verdict: "Decide first: what should the main window look like, which controls and how much text stay? Without that it has no criteria to plan against."
   seen:
     status: idea

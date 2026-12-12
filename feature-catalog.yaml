@@ -178,6 +178,21 @@
   refs:
     - docs/project-brief.md
     - docs/superpowers/plans/2026-12-12-easy-google-sign-in.md
+# Filippo tried the in-app sign-in on 2026-12-12: a LastPass passkey failed in the
+# window and Google asked who would use the device. Signing in through the default
+# browser was ruled out, because it needs the Nest app's own OAuth client.
+- id: sign-in-tips
+  title: Tips on the sign-in screen
+  status: idea
+  type: improvement
+  layer: product
+  value: Before Google's page opens, Filippo reads that a passkey kept in a password
+    manager will not work there so he should use his password, and that he should answer
+    "You" when Google asks who will use the device, so signing in goes right the first time.
+  acceptanceCriteria: []
+  modules: []
+  refs:
+    - docs/project-brief.md
 - id: release-notes-without-separator
   title: Release notes end cleanly
   status: shipped
