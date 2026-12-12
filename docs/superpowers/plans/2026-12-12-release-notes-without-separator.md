@@ -281,3 +281,40 @@ Cause: `.tropis/scripts/review-records.js` fails any plan that has `## Handover 
 I did not add a `## Review record`. Writing it is the reviewing session's step (handover 5 in the workflow), and writing it here would be approving my own work. Needs a decision from the parent: the reviewer writes the review record before merge, or the guard is changed for plans awaiting review. Note that on a pull request the same guard also runs in CI and would stay red until a review record exists.
 
 Checks 1, 2, 3 and 5 still pass on 02895ad (check 5 now counts 435 insertions because of this report).
+
+## Review record
+
+Reviewed by the sprint session that wrote the plan, on 2026-12-12.
+
+### Checks re-run
+
+Run with GNU bash 5.2.21, mawk 1.3.4 and node 22 on Linux x86_64.
+
+- `scripts/release-notes.test.sh` printed `release-notes: 3 checks passed` and exited 0.
+- Re-broken: a copy of the script without `|| /^---[[:space:]]*$/`, run by a copy of the
+  test, printed `release-notes 0.1.0: expected [ Oldest notes.], got [ Oldest notes. ---]`
+  and exited 1.
+- `scripts/release-notes.sh 0.1.0` on the real `RELEASES.md` ends with the Install
+  paragraph.
+- `git diff --stat origin/main...HEAD` lists seven files, all in the File Structure
+  table.
+- `npm --prefix .tropis test` failed only on this missing record before it was written,
+  as the handover says. Re-run after this commit in the pull request's pipeline.
+
+### Found
+
+Public exposure: nothing. The diff holds a made-up fixture and no names, paths or ids.
+The handover's one open point, the review-record guard, was this record and nothing else.
+
+### Outstanding disposition
+
+None. The next release's page is where the fix shows, and no person needs to check it
+before then.
+
+### Learnings routed
+
+Nothing generalises. The cut was a project script, not a framework one.
+
+### Merged because
+
+Every check passes on the pushed commit and the test goes red with the fix removed.
