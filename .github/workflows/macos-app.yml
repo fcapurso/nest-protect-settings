@@ -5,10 +5,10 @@ name: macOS app
 
 on:
   pull_request:
-    paths: ['Package.swift', 'Sources/**', 'Tests/**', 'scripts/**', '.github/workflows/macos-app.yml']
+    paths: ['Package.swift', 'Sources/**', 'Tests/**', 'scripts/**', 'VERSION', '.github/workflows/macos-app.yml']
   push:
     branches: [main]
-    paths: ['Package.swift', 'Sources/**', 'Tests/**', 'scripts/**', '.github/workflows/macos-app.yml']
+    paths: ['Package.swift', 'Sources/**', 'Tests/**', 'scripts/**', 'VERSION', '.github/workflows/macos-app.yml']
   workflow_dispatch:
 
 concurrency:
@@ -29,4 +29,4 @@ jobs:
       - run: scripts/build-app.sh
       - run: test -x "build/Settings for Nest Protect.app/Contents/MacOS/ProtectSettings"
       - run: scripts/make-dmg.sh
-      - run: hdiutil verify build/Settings-for-Nest-Protect-0.1.0.dmg
+      - run: hdiutil verify "build/Settings-for-Nest-Protect-$(tr -d '[:space:]' < VERSION).dmg"

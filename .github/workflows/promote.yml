@@ -1,0 +1,107 @@
+# Step 2 of /release: promote one commit of the main branch to a release.
+# The project owns this file. It is started by hand, never by an agent:
+#   gh workflow run promote.yml --ref main -f commit=<full hash>
+# The commit is the one /release's chore(release) pull request put on main.
+# This project does not deploy to staging, so there is no staged commit.
+#
+# It checks the commit may be tagged, runs every test, builds the app and the
+# disk image from that commit, tags it, pushes only the tag, and publishes the
+# GitHub release with the notes and the disk image. It never commits and never
+# pushes a branch. On failure it removes the tag and the release it made.
+name: Promote
+
+run-name: Promote ${{ inputs.commit }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full hash of the commit on main that carries the version and the notes
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: macos-15
+    env:
+      COMMIT: ${{ inputs.commit }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check the commit may be tagged
+        run: |
+          set -euo pipefail
+          npm --prefix .tropis ci
+          node .tropis/scripts/pipeline.mjs promote check "$COMMIT" --allow RELEASES.md --allow VERSION
+          git checkout --detach "$COMMIT"
+      - name: Read the version and the notes
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "VERSION holds \"$VERSION\", not X.Y.Z." >&2
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "v$VERSION is already tagged." >&2
+            exit 1
+          fi
+          # The version's section of RELEASES.md, without its heading and without
+          # the Checked on staging line, which is the developer's record only.
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found && !/^Checked on staging:/ { print }
+          ' RELEASES.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "RELEASES.md has no notes under ## [$VERSION]." >&2
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Run every test
+        run: |
+          set -euo pipefail
+          npm --prefix .tropis test
+          swift test
+      - name: Build the app and the disk image
+        run: |
+          set -euo pipefail
+          scripts/build-app.sh
+          scripts/make-dmg.sh
+          hdiutil verify "build/Settings-for-Nest-Protect-$VERSION.dmg"
+      - name: Tag the commit and push only the tag
+        run: |
+          set -euo pipefail
+          git tag "v$VERSION" "$COMMIT"
+          git push origin "refs/tags/v$VERSION"
+          echo "TAGGED=yes" >> "$GITHUB_ENV"
+      - name: Publish the release
+        run: |
+          set -euo pipefail
+          gh release create "v$VERSION" \
+            "build/Settings-for-Nest-Protect-$VERSION.dmg" \
+            "build/Settings-for-Nest-Protect-$VERSION.dmg.sha256" \
+            --title "Settings for Nest Protect $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --verify-tag
+      - name: Roll back the tag and the release
+        if: ${{ failure() && env.TAGGED == 'yes' }}
+        run: |
+          set -euo pipefail
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release delete "v$VERSION" --yes
+          fi
+          git push origin --delete "refs/tags/v$VERSION"

@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 APP_NAME="Settings for Nest Protect"
 BUNDLE_ID="io.github.fcapurso.nest-protect-settings"
-VERSION="${VERSION:-0.1.0}"
+VERSION="${VERSION:-$(tr -d '[:space:]' < VERSION)}"
 APP="build/$APP_NAME.app"
 
 if [ "$(uname -s)" != "Darwin" ]; then
