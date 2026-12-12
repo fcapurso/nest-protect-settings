@@ -40,17 +40,6 @@
 # banding is a judgment and a new idea should not turn the suite red until somebody has
 # formed one.
 
-alarm-picture-and-icons:
-  band: B
-  value: 2
-  valueWhy: "Pictures make the screen faster to read, but the app already works without them."
-  effort: 3
-  effortWhy: "An original drawing of the alarm and a set of icons has to be made, then placed on each row."
-  bundle: app-looks
-  verdict: "Worth doing with the other looks items. The drawing must stay original, so no Google artwork."
-  seen:
-    status: idea
-    blockers: []
 menu-bar-status:
   band: B
   value: 4
@@ -59,17 +48,6 @@ menu-bar-status:
   effortWhy: "The app becomes a menu bar app that keeps running and reads on a schedule."
   bundle: background-app
   verdict: "Do next. Shaping must decide how often it reads, since every read signs in to Google."
-  seen:
-    status: idea
-    blockers: []
-nest-like-colours:
-  band: B
-  value: 2
-  valueWhy: "A familiar palette helps, but no task depends on it."
-  effort: 1
-  effortWhy: "A handful of colour values in the SwiftUI views."
-  bundle: app-looks
-  verdict: "Small and safe once the palette avoids Google's logos. Best done with the other looks items."
   seen:
     status: idea
     blockers: []
@@ -132,7 +110,6 @@ simple-good-looking-app:
   valueWhy: "Filippo wants to change a setting without reading, which is the point of the app."
   effort: 3
   effortWhy: "A redesign of the main window's layout, size depends on the answer below."
-  bundle: app-looks
   verdict: "Decide first: what should the main window look like, which controls and how much text stay? Without that it has no criteria to plan against."
   seen:
     status: idea

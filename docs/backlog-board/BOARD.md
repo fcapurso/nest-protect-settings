@@ -116,8 +116,6 @@ Decide first: what should the main window look like, which controls and how much
 
 Value 3: Filippo wants to change a setting without reading, which is the point of the app. Effort 3: A redesign of the main window's layout, size depends on the answer below.
 
-Bundle: app-looks.
-
 Filippo finds his way at a glance, with little text, clear controls and a look that feels familiar from the Nest app, so changing a setting needs no reading.
 
 No acceptance criteria yet.
