@@ -43,8 +43,8 @@ recorded through `/manual-check`. Newest first.
 | 3 | Sign in, choose that you will use this device, agree | The window closes by itself and the app shows the alarm |
 | 4 | Quit the app and open it again | The alarm loads without signing in |
 
-- **Result:** pending
-- **Notes:** if step 3 ends with a BadAuthentication message, Google refused the sign-in from a Mac
+- **Result:** pass
+- **Notes:** observed by Filippo on 2026-12-12. A passkey kept in LastPass failed in the window, so he signed in with his password. Google asked "who will be using this device (you or your child)", which is Google's Android account page and not an app error. After quitting and reopening, the alarm loaded with no sign-in. The sign-in works, but the experience is rough, so tips on the sign-in screen are a new backlog item.
 - **Closes:** `easy-google-sign-in` — all five criteria
 
 ### 2026-12-12 — First read and write on the real alarm (interactive)

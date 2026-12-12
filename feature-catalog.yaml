@@ -155,7 +155,7 @@
 # the code as the one exception to the rule of no Google identifiers.
 - id: easy-google-sign-in
   title: Sign in with Google inside the app
-  status: building
+  status: shipped
   type: improvement
   layer: product
   value: Filippo signs in once in a window of the app, the way he signs in to Google
@@ -170,21 +170,31 @@
     - The old paste method stays available as a fallback.
     - Nothing from the sign-in page is kept after the window closes, and the lasting
       token is kept only in the Keychain.
-  modules: []
+  modules:
+    - Sources/ProtectCore/GoogleAccount.swift
+    - Sources/ProtectSettings/GoogleSignInView.swift
+    - Sources/ProtectSettings/PlainTLSTransport.swift
+    - Sources/ProtectSettings/Keychain.swift
   refs:
     - docs/project-brief.md
     - docs/superpowers/plans/2026-12-12-easy-google-sign-in.md
 - id: release-notes-without-separator
   title: Release notes end cleanly
-  status: idea
+  status: shipped
   type: bug
   layer: product
   value: The 0.1.0 release page ends with a stray line, because the promote pipeline
     copies the separator below the version's notes in RELEASES.md. Readers of a release
     see only the notes.
-  acceptanceCriteria: []
-  modules: []
-  refs: []
+  acceptanceCriteria:
+    - The notes the promote pipeline publishes for a version end with that version's
+      last line of text, with no separator and no Checked on staging line.
+    - A test in the unit stage fails when the separator would be copied.
+  modules:
+    - scripts/release-notes.sh
+    - .github/workflows/promote.yml
+  refs:
+    - docs/superpowers/plans/2026-12-12-release-notes-without-separator.md
 # Filippo, /scope on 2026-12-12. Google's photos and logos are not used: the device is an
 # original drawing, which keeps the repository clear of Google's copyright and trademarks.
 - id: simple-good-looking-app

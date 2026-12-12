@@ -59,13 +59,7 @@ jobs:
             echo "v$VERSION is already tagged." >&2
             exit 1
           fi
-          # The version's section of RELEASES.md, without its heading and without
-          # the Checked on staging line, which is the developer's record only.
-          awk -v v="$VERSION" '
-            index($0, "## [" v "]") == 1 { found = 1; next }
-            found && /^## \[/ { exit }
-            found && !/^Checked on staging:/ { print }
-          ' RELEASES.md > "$RUNNER_TEMP/notes.md"
+          scripts/release-notes.sh "$VERSION" > "$RUNNER_TEMP/notes.md"
           if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
             echo "RELEASES.md has no notes under ## [$VERSION]." >&2
             exit 1
