@@ -31,6 +31,23 @@ recorded through `/manual-check`. Newest first.
 
 ## Entries
 
+### 2026-12-12 — Protect in the menu bar, with notifications (interactive)
+
+- **Change:** `plan/background-app`, the disk image the `macOS app` workflow builds for it, on Filippo's Mac
+- **Pre-conditions:** that build installed and signed in
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Open Protect and look at the menu bar, then take a screenshot | A Protect icon in the menu bar, plain while the alarm is all clear |
+| 2 | Click the icon and take a screenshot | The state, the battery line, Last read with a time, then Check now, Open Protect and Quit Protect |
+| 3 | Close the window, then choose Open Protect in the menu | The app keeps running with the window closed, and the window comes back |
+| 4 | Turn Wi-Fi off, choose Check now twice, then turn Wi-Fi on | macOS asks whether Protect may show notifications, and after allowing, one notification says Protect could not read the alarm |
+| 5 | Choose Check now once more | The menu shows a new Last read time and no further notification appears |
+
+- **Result:** pending
+- **Notes:** the amber and red states and the 6-hour schedule are covered by unit tests, not by making the alarm fail or waiting 6 hours
+- **Closes:** `menu-bar-status` — criteria 1 and 2 for all clear, criterion 3 for the launch read · `problem-notifications` — criterion 1, criterion 3
+
 ### 2026-12-12 — A calm window with a drawing of the alarm (visual)
 
 - **Change:** `plan/app-looks`, the disk image the `macOS app` workflow builds for it, on Filippo's Mac
