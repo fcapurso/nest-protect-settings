@@ -4,11 +4,12 @@
 
 9 open, 5 shipped. Next: Sign in with Google inside the app (`easy-google-sign-in`).
 
-1 of 14 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 13 are gaps.
+1 of 20 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 19 are gaps.
 
 ## In flight
 
-Nothing is being built.
+- A picture of the alarm and icons for each setting (`alarm-picture-and-icons`)
+- Colours like the Nest app (`nest-like-colours`)
 
 ## A — Do now
 
@@ -42,7 +43,7 @@ Refs: `docs/project-brief.md`
 Worth doing, no deadline.
 
 <details>
-<summary><b>Colours like the Nest app</b> · <code>nest-like-colours</code> · idea · product · 2/1</summary>
+<summary><b>Colours like the Nest app</b> · <code>nest-like-colours</code> · building · product · 2/1</summary>
 
 Small and safe once the palette avoids Google's logos. Best done with the other looks items.
 
@@ -52,9 +53,13 @@ Bundle: app-looks.
 
 The app feels familiar to someone used to the Nest app, with a similar calm palette, without copying Google's logos or artwork.
 
-No acceptance criteria yet.
+| # | Acceptance criterion | Covered by |
+|---|---|---|
+| 1 | The window uses one calm palette, a soft background with a teal-green accent on controls, in both light and dark mode. | gap |
+| 2 | All text stays easy to read on its background in both modes. | gap |
+| 3 | No Google logo, wordmark or four-colour G appears anywhere in the app. | gap |
 
-Refs: `docs/project-brief.md`
+Refs: `docs/project-brief.md`, `docs/superpowers/plans/2026-12-12-app-looks.md`
 
 </details>
 
@@ -129,7 +134,7 @@ Refs: `docs/project-brief.md`
 </details>
 
 <details>
-<summary><b>A picture of the alarm and icons for each setting</b> · <code>alarm-picture-and-icons</code> · idea · product · 2/3</summary>
+<summary><b>A picture of the alarm and icons for each setting</b> · <code>alarm-picture-and-icons</code> · building · product · 2/3</summary>
 
 Worth doing with the other looks items. The drawing must stay original, so no Google artwork.
 
@@ -139,9 +144,13 @@ Bundle: app-looks.
 
 Filippo recognises his alarm and each setting by picture before reading a word. The picture is an original drawing, not Google's artwork.
 
-No acceptance criteria yet.
+| # | Acceptance criterion | Covered by |
+|---|---|---|
+| 1 | The main window opens with a drawing of the alarm whose light ring is green when all is well, amber when the battery or a self test needs attention, and red when smoke, CO or heat is reported. | gap |
+| 2 | Each status row and each setting has an icon beside its name. | gap |
+| 3 | The drawing and icons are made in code and SF Symbols, with no Google artwork. | gap |
 
-Refs: `docs/project-brief.md`
+Refs: `docs/project-brief.md`, `docs/superpowers/plans/2026-12-12-app-looks.md`
 
 </details>
 
