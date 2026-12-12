@@ -43,7 +43,7 @@ recorded through `/manual-check`. Newest first.
 | 3 | Switch macOS to dark mode and take a screenshot | The same layout, calm and readable in dark |
 | 4 | Look for any Google logo, wordmark or four-colour G | None |
 
-- **Result:** pending
+- **Result:** pass. Filippo checked the build on his Mac and said "looks good!" (2026-12-12)
 - **Notes:** the amber and red rings are checked in code review and the previews, not by making the alarm fail
 - **Closes:** `nest-like-colours` — all three criteria · `alarm-picture-and-icons` — criteria 2 and 3, and criterion 1 for green
 
