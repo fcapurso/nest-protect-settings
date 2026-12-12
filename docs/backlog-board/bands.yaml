@@ -60,7 +60,7 @@ easy-google-sign-in:
   verdict: "Do now. It removes the worst step for Filippo, and the menu bar and notification items need a sign-in that lasts for months."
   evidence: "2026-12-12: SignInView.swift has only the paste method today."
   seen:
-    status: shaped
+    status: shipped
     blockers: []
 menu-bar-status:
   band: B
@@ -104,7 +104,7 @@ release-notes-without-separator:
   verdict: "A quick fix to make before the next release."
   evidence: "2026-12-12: the awk in promote.yml stops only at the next version heading, so any line before it is copied."
   seen:
-    status: idea
+    status: shipped
     blockers: []
 replace-by-reminder:
   band: D
@@ -137,6 +137,16 @@ short-app-name:
   evidence: "2026-12-12: APP_NAME is Settings for Nest Protect in build-app.sh and make-dmg.sh."
   seen:
     status: shaped
+    blockers: []
+sign-in-tips:
+  band: B
+  value: 2
+  valueWhy: "Signing in happens once every few months, but a failed first try is confusing."
+  effort: 1
+  effortWhy: "Two lines of text on the sign-in screen."
+  verdict: "A quick fix for the rough edges Filippo hit in his first sign-in."
+  seen:
+    status: idea
     blockers: []
 simple-good-looking-app:
   band: C
