@@ -42,7 +42,7 @@ struct GoogleSignInWebView: NSViewRepresentable {
             cookieStore.getAllCookies { [weak self] cookies in
                 guard let self, !self.delivered,
                       let cookie = cookies.first(where: {
-                          $0.name == GoogleAccount.oauthTokenCookie && $0.domain.hasSuffix("google.com")
+                          $0.name == GoogleAccount.oauthTokenCookie && ($0.domain == "google.com" || $0.domain.hasSuffix(".google.com"))
                       }),
                       !cookie.value.isEmpty else { return }
                 self.delivered = true

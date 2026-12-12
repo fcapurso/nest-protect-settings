@@ -40,7 +40,7 @@ enum Keychain {
         var add = match
         add[kSecValueData as String] = data
         add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        add[kSecAttrLabel as String] = "Protect: Google sign-in"
+        add[kSecAttrLabel as String] = "Settings for Nest Protect: Google sign-in"
         return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
     }
 
