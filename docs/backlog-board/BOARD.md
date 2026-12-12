@@ -4,11 +4,12 @@
 
 6 open, 8 shipped. Next: Call the app Protect (`short-app-name`).
 
-1 of 25 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 24 are gaps.
+1 of 31 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 30 are gaps.
 
 ## In flight
 
-Nothing is being built.
+- Battery and alarm status in the menu bar (`menu-bar-status`)
+- Notifications when something needs attention (`problem-notifications`)
 
 ## A — Do now
 
@@ -42,7 +43,7 @@ Refs: `docs/project-brief.md`
 </details>
 
 <details>
-<summary><b>Battery and alarm status in the menu bar</b> · <code>menu-bar-status</code> · idea · product · 4/3</summary>
+<summary><b>Battery and alarm status in the menu bar</b> · <code>menu-bar-status</code> · building · product · 4/3</summary>
 
 Do next. Shaping must decide how often it reads, since every read signs in to Google.
 
@@ -52,14 +53,18 @@ Bundle: background-app.
 
 Filippo sees at a glance in the menu bar whether the alarm is fine and how its battery is, without opening a window.
 
-No acceptance criteria yet.
+| # | Acceptance criterion | Covered by |
+|---|---|---|
+| 1 | While the app runs, a Protect icon sits in the menu bar. Its symbol and colour show the alarm's state, plain when all clear, amber when the battery or a self test needs attention, red when smoke, CO or heat is reported, and a question mark when no read has worked yet. | gap |
+| 2 | Clicking the icon shows the state, the battery level, when the alarm was last read, and the actions Check now, Open Protect and Quit. | gap |
+| 3 | The app reads the alarm when it starts and then every 6 hours while it runs, also with the window closed. | gap |
 
-Refs: `docs/project-brief.md`
+Refs: `docs/project-brief.md`, `docs/superpowers/plans/2026-12-12-background-app.md`
 
 </details>
 
 <details>
-<summary><b>Notifications when something needs attention</b> · <code>problem-notifications</code> · idea · product · 4/3</summary>
+<summary><b>Notifications when something needs attention</b> · <code>problem-notifications</code> · building · product · 4/3</summary>
 
 Do next, after the menu bar app, which gives it a process that keeps running.
 
@@ -69,9 +74,13 @@ Bundle: background-app. After `menu-bar-status`.
 
 Filippo is told on his Mac when the battery runs low, a self test fails, or the API stops answering, instead of finding out by chance.
 
-No acceptance criteria yet.
+| # | Acceptance criterion | Covered by |
+|---|---|---|
+| 1 | The first time the app has something to report, macOS asks Filippo whether Protect may show notifications. | gap |
+| 2 | A read that finds the alarm needing attention or in alarm sends one notification saying why, and no other is sent for it until a read finds the alarm all clear. | gap |
+| 3 | When two reads in a row fail, one notification says the alarm could not be read and why, and no other is sent for it until a read works again. | gap |
 
-Refs: `docs/project-brief.md`
+Refs: `docs/project-brief.md`, `docs/superpowers/plans/2026-12-12-background-app.md`
 
 </details>
 
