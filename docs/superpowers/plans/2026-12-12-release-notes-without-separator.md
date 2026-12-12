@@ -193,3 +193,75 @@ Append `## Handover report` to this file with the six sections of
 `.claude/rules/planning.md`, *Every plan ends with a handover report*, commit it, and push
 the branch with `git push -u origin plan/release-notes-without-separator`. Do not open a
 pull request and do not merge.
+
+## Handover report
+
+### Task completion
+
+- Task 1, the script: done as written. `scripts/release-notes.sh` created, mode 755.
+- Task 2, the test: done as written. `scripts/release-notes.test.sh` created, mode 755.
+- Task 3, unit stage: done. `scripts/release-notes.test.sh` inserted above `swift --version` in `pipeline/unit.sh`.
+- Task 4, promote pipeline: done. The comment lines and the awk command in step *Read the version and the notes* replaced by `scripts/release-notes.sh "$VERSION" > "$RUNNER_TEMP/notes.md"`. The `grep` check after it is kept.
+- Task 5, backlog item: done. `status: shipped` and `modules` set in `feature-catalog.yaml`.
+- Checks 1 to 5: run, results below.
+
+### Verification results
+
+Platform for all runs: Linux x86_64, git 2.43.0, Node v22.23.5.
+
+Check 1. Command `scripts/release-notes.test.sh`. Output `release-notes: 3 checks passed`, exit 0.
+
+Check 2. Scratch copy of the script with ` || /^---[[:space:]]*$/` removed, test run against it. Output:
+
+```
+release-notes 0.1.0: expected [
+Oldest notes.], got [
+Oldest notes.
+
+
+---]
+exit=1
+```
+
+The test fails and names 0.1.0. The scratch copy was deleted and not committed.
+
+Check 3. Command `scripts/release-notes.sh 0.1.0` on the real `RELEASES.md`. The last line is the Install paragraph (`Open the .dmg and drag the app to Applications. ...has the steps.`). No `---` appears in the output.
+
+Check 4. Command `npm --prefix .tropis ci && npm --prefix .tropis test`. Output: `Test Suites: 15 passed, 15 total`, `Tests: 94 passed, 94 total`, exit 0.
+
+Check 5. Command `git diff --stat origin/main...HEAD`, run before this report's commit:
+
+```
+ .github/workflows/promote.yml                      |   8 +-
+ docs/backlog-board/BOARD.md                        | 147 ++++++++++------
+ .../2026-12-12-release-notes-without-separator.md  | 195 +++++++++++++++++++++
+ feature-catalog.yaml                               |  14 +-
+ pipeline/unit.sh                                   |   1 +
+ scripts/release-notes.sh                           |  18 ++
+ scripts/release-notes.test.sh                      |  43 +++++
+ 7 files changed, 363 insertions(+), 63 deletions(-)
+```
+
+All seven files are in the File Structure table. The results above come from the commits before this report. The re-run after this report's commit is recorded in the executor's reply to the parent session.
+
+`swift test` was not run: the plan says no Swift file changed, and CI runs it in the unit stage.
+
+### Scope
+
+Every file is in the File Structure table. The worktree used is `/home/claude/nps-release-notes`, branch `plan/release-notes-without-separator`. Nothing was run in the main checkout.
+
+### Judgment calls
+
+- Commit scopes. The scripts are `app` (AGENTS.md lists scripts under `app`). `pipeline/unit.sh` and `promote.yml` are `ci`. The backlog move is `docs`. The plan named no scopes.
+- Three code commits, not one. The plan does not say how many commits to use.
+- The commit trailer names Claude Opus 5.5, as the parent's instruction asked. The session's attribution reminder names Claude Haiku 5.5. I followed the parent's instruction. The parent should confirm which model name is correct.
+- `docs/backlog-board/BOARD.md` changed on the branch. The board hook rebuilt it during the commits, as the plan's File Structure table expects.
+
+### What the plan got wrong
+
+Nothing found. The plan's text matched the files. Check 2 behaved as the plan predicted.
+
+### Outstanding
+
+- Re-run of checks 1 to 5 after this report's commit, and the push. Results are in the executor's reply.
+- Not done, as instructed: no pull request, no merge, no other branch touched.
