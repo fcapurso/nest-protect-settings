@@ -31,6 +31,22 @@ recorded through `/manual-check`. Newest first.
 
 ## Entries
 
+### 2026-12-12 — Sign in with Google inside the app (interactive)
+
+- **Change:** `in-app-google-sign-in`, the app built by the `macOS app` workflow on Filippo's Mac
+- **Pre-conditions:** the build of this branch installed, no sign-in saved (Forget Google sign-in in the app menu)
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Open the app | The sign-in screen asks only for the email address, with the paste method folded away below |
+| 2 | Type the Google email and click Sign in with Google | Google's own sign-in page opens in a window |
+| 3 | Sign in, choose that you will use this device, agree | The window closes by itself and the app shows the alarm |
+| 4 | Quit the app and open it again | The alarm loads without signing in |
+
+- **Result:** pending
+- **Notes:** if step 3 ends with a BadAuthentication message, Google refused the sign-in from a Mac
+- **Closes:** `easy-google-sign-in` — all five criteria
+
 ### 2026-12-12 — First read and write on the real alarm (interactive)
 
 - **Change:** `main` at `4b21dcb`, release 0.1.0 on Filippo's Mac

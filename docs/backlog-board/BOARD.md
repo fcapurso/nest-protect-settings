@@ -4,11 +4,11 @@
 
 10 open, 4 shipped. Nothing is ready.
 
-1 of 12 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 11 are gaps.
+1 of 17 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 16 are gaps.
 
 ## In flight
 
-Nothing is being built.
+- Sign in with Google inside the app (`easy-google-sign-in`)
 
 ## A — Do now
 
@@ -33,28 +33,28 @@ Nothing in this band.
 Nothing to do until something happens.
 
 <details>
-<summary><b>A picture of the alarm and icons for each setting</b> · <code>alarm-picture-and-icons</code> · idea · product</summary>
-
-Filippo recognises his alarm and each setting by picture before reading a word. The picture is an original drawing, not Google's artwork.
-
-No acceptance criteria yet.
-
-Refs: `docs/project-brief.md`
-
-</details>
-
-<details>
-<summary><b>Sign in with Google inside the app</b> · <code>easy-google-sign-in</code> · shaped · product</summary>
+<summary><b>Sign in with Google inside the app</b> · <code>easy-google-sign-in</code> · building · product</summary>
 
 Filippo signs in once in a window of the app, the way he signs in to Google anywhere, and stays signed in for months, instead of copying values out of browser developer tools.
 
 | # | Acceptance criterion | Covered by |
 |---|---|---|
-| 1 | The sign-in screen asks only for the email address and opens Google's own sign-in page in a window. | — |
-| 2 | After signing in on that page, the window closes by itself and the app reads the alarm, with nothing copied or pasted. | — |
-| 3 | Starting the app again later reads the alarm without signing in again. | — |
-| 4 | The old paste method stays available as a fallback. | — |
-| 5 | Nothing from the sign-in page is kept after the window closes, and the lasting token is kept only in the Keychain. | — |
+| 1 | The sign-in screen asks only for the email address and opens Google's own sign-in page in a window. | gap |
+| 2 | After signing in on that page, the window closes by itself and the app reads the alarm, with nothing copied or pasted. | gap |
+| 3 | Starting the app again later reads the alarm without signing in again. | gap |
+| 4 | The old paste method stays available as a fallback. | gap |
+| 5 | Nothing from the sign-in page is kept after the window closes, and the lasting token is kept only in the Keychain. | gap |
+
+Refs: `docs/project-brief.md`, `docs/superpowers/plans/2026-12-12-easy-google-sign-in.md`
+
+</details>
+
+<details>
+<summary><b>A picture of the alarm and icons for each setting</b> · <code>alarm-picture-and-icons</code> · idea · product</summary>
+
+Filippo recognises his alarm and each setting by picture before reading a word. The picture is an original drawing, not Google's artwork.
+
+No acceptance criteria yet.
 
 Refs: `docs/project-brief.md`
 

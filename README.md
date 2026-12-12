@@ -11,11 +11,11 @@ An unofficial macOS app to read and change the settings of a Nest Protect smoke 
 - **Status at a glance.** Alarms, battery, self tests, firmware, model and replace-by date, read only.
 - **A quick check after the shutdown.** One button signs in and reads, step by step, and shows which step fails if the API stops answering.
 - **Safe by design.** The app can only write the fields the Nest app wrote for these settings. Any other field, such as firmware, hush or tests, is refused before anything is sent.
-- **Your sign-in stays on your Mac.** It lives in the macOS Keychain and is sent only to Google to sign in.
+- **Sign in once, with Google.** Google's own page opens in the app, and the lasting sign-in stays in the macOS Keychain.
 
 ## Who it is for
 
-Owners of a Nest Protect whose Google Home app does not show its settings, who are comfortable copying two values out of a browser's developer tools and allowing an app that Apple has not checked.
+Owners of a Nest Protect whose Google Home app does not show its settings, who are comfortable allowing an app that Apple has not checked.
 
 It is not for anyone who needs a supported product, an always-on bridge, Home Assistant, or control from a phone. For Home Assistant, see [ha-nest-protect](https://github.com/iMicknl/ha-nest-protect), which this app learned from.
 
@@ -23,7 +23,7 @@ It is not for anyone who needs a supported product, an always-on bridge, Home As
 
 - **Required:** a Mac with Apple silicon and macOS 14 or later.
 - **Optional:** Xcode or the Xcode Command Line Tools, only to build the app yourself instead of downloading it.
-- **Required:** a Nest Protect on a Google account (a migrated Nest account counts), and Chrome or another browser with developer tools, for the one-time sign-in.
+- **Required:** a Nest Protect on a Google account (a migrated Nest account counts).
 
 ## Getting started
 
@@ -35,15 +35,9 @@ It is not for anyone who needs a supported product, an always-on bridge, Home As
 
    Each release also lists the disk image's SHA-256, to check the download with `shasum -a 256`.
 
-3. Get your sign-in values. These steps follow [ha-nest-protect's guide](https://github.com/iMicknl/ha-nest-protect#manual-developer-tools):
-   1. In Chrome, open a normal window (not private) and open the developer tools with Option-Command-I. Go to the Network tab.
-   2. Type `issueToken` in the filter box. Go to home.nest.com and click Sign in with Google.
-   3. Click the call that starts with `iframerpc`. Copy the whole Request URL. That is the issue_token URL.
-   4. Type `oauth2/iframe` in the filter box. Click the last `iframe` call. Under Request Headers, copy the whole `cookie` value, without the word cookie.
-   5. Close the tab. Do not sign out of home.nest.com, because that ends the sign-in.
-4. Paste both values into the app and click Sign in. The app reads your alarm and shows its settings.
+3. Type your Google email address and click Sign in with Google. Google's own sign-in page opens in a window. Sign in as you always do. If it asks who will use this device, choose that you will, then agree. The window closes by itself and the app shows your alarm.
 
-If the sign-in stops working later, the app says so. Repeat step 3 and paste the new values.
+The app stays signed in until you change your Google password. If Google refuses the sign-in, the app also takes the values the [ha-nest-protect guide](https://github.com/iMicknl/ha-nest-protect#manual-developer-tools) explains how to copy from a browser.
 
 To build it yourself instead, clone the repository and run `scripts/build-app.sh`. The app lands in `build/`.
 
@@ -51,7 +45,7 @@ To build it yourself instead, clone the repository and run `scripts/build-app.sh
 
 The app has two parts. `ProtectCore` is plain Swift with no user interface: it signs in, reads the account's records and sends changes. It builds and tests on macOS and Linux. `ProtectSettings` is the SwiftUI app around it, with the Keychain storage. Each release is built on GitHub's macOS runners by the promote pipeline, which tags the release and publishes the app as a disk image.
 
-Sign-in has three steps. The pasted issue_token URL and cookies get a Google access token. That token gets a service token from Google's Nest auth proxy, and the service token opens a session on home.nest.com. Google rotates some cookies on each sign-in, so the app saves the new ones back to the Keychain.
+Sign-in follows the way an Android phone joins a Google account, as ha-nest-protect and gpsoauth do. Google's EmbeddedSetup page leaves a one-time token, which the app swaps for a lasting master token and keeps in the Keychain. Each time it runs, the master token gets a short-lived access token for the Nest service, which gets a service token from Google's Nest auth proxy, and that opens a session on home.nest.com. This needs the public signature hashes of two Google Android apps in the code, which are printed in those projects and sent by every Android phone. The master token can reach the whole Google account, so treat it like a password: changing the Google password ends it.
 
 Reading is one `app_launch` call. The Protect's settings and status are in its `topaz.<serial>` record, and room names in `where.<structure>`.
 

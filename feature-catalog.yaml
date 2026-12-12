@@ -155,7 +155,7 @@
 # the code as the one exception to the rule of no Google identifiers.
 - id: easy-google-sign-in
   title: Sign in with Google inside the app
-  status: shaped
+  status: building
   type: improvement
   layer: product
   value: Filippo signs in once in a window of the app, the way he signs in to Google
@@ -173,6 +173,7 @@
   modules: []
   refs:
     - docs/project-brief.md
+    - docs/superpowers/plans/2026-12-12-easy-google-sign-in.md
 - id: release-notes-without-separator
   title: Release notes end cleanly
   status: idea

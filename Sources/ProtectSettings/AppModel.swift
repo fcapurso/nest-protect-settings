@@ -28,18 +28,18 @@ final class AppModel: ObservableObject {
     @Published var busy = false
     @Published var message: String?
 
-    private var signIn: SignIn?
-    /// True once the current sign-in worked, so only a working one goes to the Keychain.
-    private var signInConfirmed = false
-    private let client = ProtectClient()
+    private var credential: Credential?
+    /// True once the current credential worked, so only a working one goes to the Keychain.
+    private var credentialConfirmed = false
+    private let client = ProtectClient(authTransport: PlainTLSTransport())
 
     init() {
-        signIn = Keychain.load()
-        signInConfirmed = signIn != nil
-        phase = signIn == nil ? .needsSignIn : .loading
+        credential = Keychain.load()
+        credentialConfirmed = credential != nil
+        phase = credential == nil ? .needsSignIn : .loading
     }
 
-    var hasSignIn: Bool { signIn != nil }
+    var hasSignIn: Bool { credential != nil }
 
     var alarm: SmokeAlarm? {
         guard let snapshot else { return nil }
@@ -53,30 +53,53 @@ final class AppModel: ObservableObject {
 
     // MARK: Sign-in
 
+    /// Called by the sign-in window with the one-time token Google's page left.
+    func finishGoogleSignIn(email: String, oauthToken: String) async {
+        busy = true
+        do {
+            let master = try await client.exchange(
+                email: email.trimmingCharacters(in: .whitespacesAndNewlines),
+                oauthToken: oauthToken
+            )
+            busy = false
+            await tryCredential(.masterToken(master))
+        } catch {
+            busy = false
+            message = error.localizedDescription
+        }
+    }
+
     func saveSignIn(issueTokenURL: String, cookies: String) async {
         let candidate = SignIn(issueTokenURL: issueTokenURL, cookies: cookies)
         if let problem = candidate.problem {
             message = problem
             return
         }
-        let previous = signIn
-        signIn = candidate
-        signInConfirmed = false
+        await tryCredential(.cookies(candidate))
+    }
+
+    /// Uses a new credential, and keeps it only if reading the alarm works with it.
+    private func tryCredential(_ candidate: Credential) async {
+        let previous = credential
+        credential = candidate
+        credentialConfirmed = false
         await refresh()
-        if case .ready = phase, let working = signIn {
-            signInConfirmed = true
+        if case .ready = phase, let working = credential {
+            credentialConfirmed = true
             Keychain.save(working)
             message = nil
         } else {
-            signIn = previous
-            signInConfirmed = previous != nil
+            if case .failed(let reason) = phase { message = reason }
+            credential = previous
+            credentialConfirmed = previous != nil
+            phase = previous == nil ? .needsSignIn : phase
         }
     }
 
     func forgetSignIn() {
         Keychain.delete()
-        signIn = nil
-        signInConfirmed = false
+        credential = nil
+        credentialConfirmed = false
         snapshot = nil
         phase = .needsSignIn
     }
@@ -84,7 +107,7 @@ final class AppModel: ObservableObject {
     // MARK: Read and write
 
     func refresh() async {
-        guard let signIn else {
+        guard let credential else {
             phase = .needsSignIn
             return
         }
@@ -92,7 +115,7 @@ final class AppModel: ObservableObject {
         defer { busy = false }
         if snapshot == nil { phase = .loading }
         do {
-            var current = try await openSession(signIn)
+            var current = try await openSession(credential)
             snapshot = try await client.load(&current)
             phase = .ready
         } catch {
@@ -101,12 +124,12 @@ final class AppModel: ObservableObject {
     }
 
     func apply(_ change: SettingChange) async {
-        guard let signIn, let key = alarm?.id else { return }
+        guard let credential, let key = alarm?.id else { return }
         busy = true
         defer { busy = false }
         do {
             // Read again first, so the write builds on the newest revision.
-            var current = try await openSession(signIn)
+            var current = try await openSession(credential)
             let fresh = try await client.load(&current)
             guard let target = fresh.alarm(key: key) else { throw ProtectError.deviceNotFound }
             let result = try await client.apply(change, to: target, session: current)
@@ -119,27 +142,28 @@ final class AppModel: ObservableObject {
     }
 
     func runCheck() async {
-        guard let signIn else { return }
+        guard let credential else { return }
         busy = true
         defer { busy = false }
-        checkSteps = await client.check(signIn)
+        checkSteps = await client.check(credential)
         checkRanAt = Date()
         saveRotatedCookies()
     }
 
     /// A fresh session for every action. The app runs now and then, so the
     /// extra sign-in costs little and avoids a stale session token.
-    private func openSession(_ signIn: SignIn) async throws -> Session {
-        let opened = try await client.signIn(signIn)
+    private func openSession(_ credential: Credential) async throws -> Session {
+        let opened = try await client.signIn(credential)
         saveRotatedCookies()
         return opened
     }
 
-    /// Google rotates some cookies on each sign-in. Saving them keeps the next one working.
+    /// Google rotates some cookies on each pasted sign-in. Saving them keeps the next one working.
     private func saveRotatedCookies() {
-        guard let rotated = client.rotatedCookies, var current = signIn, rotated != current.cookies else { return }
+        guard case .cookies(var current) = credential,
+              let rotated = client.rotatedCookies, rotated != current.cookies else { return }
         current.cookies = rotated
-        signIn = current
-        if signInConfirmed { Keychain.save(current) }
+        credential = .cookies(current)
+        if credentialConfirmed { Keychain.save(.cookies(current)) }
     }
 }
