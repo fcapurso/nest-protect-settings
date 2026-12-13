@@ -1,0 +1,160 @@
+# No line across the title bar: Implementation Plan
+
+> **For agentic workers:** execute every task in order, in the worktree below. The code
+> is given verbatim. If a step cannot work as written, stop and say so in the handover
+> report.
+
+**Goal:** the Protect window's title bar never shows a line across it, in any state of
+the app.
+
+**Backlog item:** `title-bar-line` (bug).
+
+**Model tier: Medium.** The code is given, but the executor reads the compile log and
+adjusts SwiftUI calls where the toolchain disagrees.
+
+**Merge authority: parent review.** The specifying session reviews and merges after
+Filippo checks it on his Mac.
+
+**Manual check owed:** yes, written by the specifying session to
+`docs/verification-log.md` as `pending` once the build is ready.
+
+## Why
+
+On 13 December 2026 Filippo saw a thin dark line across the whole title bar, through the
+title and the refresh button. A first fix on `plan/background-app` turned the toolbar's
+two items into one, Filippo's look at that build passed, and the line came back in
+release 0.2.0 the same evening. So that fix did not address the cause.
+
+His screenshot, taken at twice the size, shows the line 57 pixels below the window's top
+edge, which is 28.5 points. 28 points is the height of a plain macOS title bar without a
+toolbar, and the window with its toolbar is 52 points tall. The line is where a plain
+title bar's bottom edge would be.
+
+In `Sources/ProtectSettings/ContentView.swift` the `.toolbar` is attached to `MainView`
+only, which shows when the phase is `.ready`. While the app signs in and reads
+(`.loading`), on the sign-in screen and on the failure screen, the window has no
+toolbar and a 28 point title bar. When the read finishes, the toolbar appears and the
+title bar grows to 52 points. The line is most likely the plain title bar's separator,
+left drawn when the title bar grows. That fits the line coming and going between builds
+and launches: it depends on whether the window was first drawn before or after the read
+finished, which changed when `plan/open-at-login` moved activation into the app delegate.
+
+This is a hypothesis from the measurement, not proven. So the fix removes both possible
+causes, and the manual check covers every phase the window can show.
+
+## Sources
+
+Apple's SwiftUI documentation for `toolbar(content:)` and
+`windowToolbarStyle(_:)`. Nothing copied from another project.
+
+## Delivers
+
+title-bar-line
+
+## Repositories
+
+| Checkout | Role | Isolation |
+|---|---|---|
+| `nest-protect-settings` | execute here | `git worktree add ../nps-titlebar -b plan/title-bar-line origin/main` |
+
+The specifying session has already created this worktree, with this plan and the
+backlog edit committed, so do not run the command again. Work in `../nps-titlebar`.
+
+## Global Constraints
+
+- **Change only the files in the File Structure table.**
+- **The window keeps its look.** Same title, same refresh button in the same place, same
+  spinner while busy.
+- **No change to reads, writes or sign-in.**
+
+## Traps
+
+- **The app does not build on Linux.** Compile through the `macOS app` workflow
+  (Task 3).
+- **The toolbar moves, it is not added twice.** After Task 1 `MainView` has no
+  `.toolbar` of its own. Two toolbars would put two refresh buttons in the window.
+- **No toolbar while signing in would bring the jump back.** The toolbar item is always
+  there. On the sign-in screen the button is disabled rather than hidden.
+
+## File Structure
+
+| File | Change |
+|---|---|
+| `Sources/ProtectSettings/ContentView.swift` | the toolbar moves from `MainView` to `ContentView`, present in every phase |
+| `Sources/ProtectSettings/App.swift` | the window states its unified toolbar style |
+| `feature-catalog.yaml` | the item, building (done), shipped and modules (Task 4) |
+| `docs/backlog-board/bands.yaml` | the item's band (done) |
+| `docs/superpowers/plans/2026-12-13-title-bar-line.md` | this plan, its handover report |
+| `docs/verification-log.md` | the manual check (specifying session) |
+| `docs/backlog-board/BOARD.md` | rebuilt by the board hook on commit |
+
+## Task 1: one toolbar for every phase
+
+In `Sources/ProtectSettings/ContentView.swift`:
+
+1. In `MainView`, delete the whole `.toolbar { ... }` modifier, its comment included.
+2. In `ContentView`, after the closing brace of `Group { ... }`, add this modifier:
+
+```swift
+        // The toolbar is present in every phase, so the title bar keeps one height. When it
+        // appeared only once the alarm was read, the title bar grew from 28 to 52 points and
+        // a line stayed where the shorter title bar had ended (macOS 26).
+        .toolbar {
+            ToolbarItem {
+                if model.busy {
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .controlSize(.small)
+                } else {
+                    Button { Task { await model.refresh() } } label: {
+                        Label("Refresh", systemImage: "arrow.clockwise")
+                    }
+                    .disabled(model.phase == .needsSignIn)
+                }
+            }
+        }
+```
+
+## Task 2: the window's toolbar style
+
+In `Sources/ProtectSettings/App.swift`, add `.windowToolbarStyle(.unified)` to the
+`Window("Protect", id: "main")` scene, directly after `.windowResizability(.contentMinSize)`.
+
+## Task 3: compile on macOS
+
+Commit and push the branch, then start the `macOS app` workflow on it:
+
+```bash
+gh api -X POST repos/fcapurso/nest-protect-settings/actions/workflows/macos-app.yml/dispatches -f ref=plan/title-bar-line
+```
+
+Find the run with
+`gh api 'repos/fcapurso/nest-protect-settings/actions/runs?branch=plan/title-bar-line&per_page=5'`
+and wait until it completes. It passes when the job `build` concludes `success`. On a
+failure, read the job log with
+`gh api repos/fcapurso/nest-protect-settings/actions/jobs/<job id>/logs`, fix, push and
+run again. Stop after three failed runs and report.
+
+## Task 4: ship the item
+
+In `feature-catalog.yaml`, set `title-bar-line` to `status: shipped` with `modules` as a
+YAML list of `Sources/ProtectSettings/ContentView.swift` and
+`Sources/ProtectSettings/App.swift`.
+
+## Checks
+
+Run each after the handover report's own commit and paste the command and its output:
+
+1. The `macOS app` run on the pushed Swift code: `build` concludes `success`, URL given.
+2. `npm --prefix .tropis test`: all pass except, until review, the review-record guard
+   for this plan.
+3. `git diff --stat origin/main...HEAD` lists only files in the File Structure table.
+4. `git grep -n -F ".toolbar {" -- Sources/ProtectSettings/ContentView.swift` prints
+   exactly one line. Before the work it also prints one line, inside `MainView`, so
+   also read that the line now falls inside `ContentView`, before `struct FailedView`.
+
+## When done
+
+Append `## Handover report` to this file with the six sections of
+`.claude/rules/planning.md`, *Every plan ends with a handover report*, commit it, and
+push. Do not open a pull request and do not merge.
