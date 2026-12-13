@@ -9,7 +9,9 @@ The sign-in steps, the session steps and the cookie handling follow the approach
 ha-nest-protect (https://github.com/iMicknl/ha-nest-protect), ported from Python
 to Swift. The in-app Google sign-in follows gpsoauth
 (https://github.com/simon-weber/gpsoauth, MIT licence, Copyright (c) 2015 Simon
-Weber), also ported to Swift. The ha-nest-protect licence, which gpsoauth's matches:
+Weber), also ported to Swift.
+The battery estimate uses the voltage curve of ha-nest-protect's milli_volt_to_percentage.
+The ha-nest-protect licence, which gpsoauth's matches:
 
 MIT License
 

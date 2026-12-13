@@ -70,8 +70,34 @@ public struct SmokeAlarm: Equatable, Sendable, Identifiable {
     public var coStatus: Int? { int("co_status") }
     public var heatStatus: Int? { int("heat_status") }
     public var batteryHealthy: Bool? { int("battery_health_state").map { $0 == 0 } }
-    /// Battery level as reported, probably millivolts.
+    /// Battery voltage in millivolts, as `battery_level` reports it.
     public var batteryLevel: Int? { int("battery_level") }
+
+    /// A rough share of battery left, from 0 to 100, estimated from the voltage with a
+    /// curve fitted to the discharge of an L91 lithium AA cell, as ha-nest-protect does.
+    /// Nil outside 3000 to 6000 mV, where the curve says nothing.
+    public var batteryPercent: Int? {
+        guard let mV = batteryLevel, mV > 3000, mV <= 6000 else { return nil }
+        let v = Double(mV)
+        let (slope, intercept): (Double, Double)
+        switch mV {
+        case 4951...: (slope, intercept) = (0.001816609, -8.548096886)
+        case 4801...: (slope, intercept) = (0.000291667, -0.991176471)
+        case 4501...: (slope, intercept) = (0.001077342, -4.730392157)
+        default: (slope, intercept) = (0.000434641, -1.825490196)
+        }
+        return max(0, min(100, Int(((slope * v + intercept) * 100).rounded())))
+    }
+
+    /// The battery in words: the health the alarm reports, then the estimate rounded to
+    /// the nearest 10%, such as "Good, about 40% left" or "Replace soon, under 10% left".
+    public var batterySummary: String {
+        let health = batteryHealthy.map { $0 ? "Good" : "Replace soon" } ?? "Unknown"
+        guard let percent = batteryPercent else { return health }
+        if percent < 10 { return "\(health), under 10% left" }
+        let rounded = Int((Double(percent) / 10).rounded()) * 10
+        return "\(health), about \(rounded)% left"
+    }
     public var linePower: Bool? { bool("line_power_present") }
     public var removedFromBase: Bool? { bool("removed_from_base") }
     public var model: String? { string("model") }
