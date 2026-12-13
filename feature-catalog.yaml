@@ -382,7 +382,7 @@
 # millivolts rather than a percentage. Shaping must confirm the unit before choosing words.
 - id: clear-battery-level
   title: A battery level that makes sense
-  status: building
+  status: shipped
   type: improvement
   layer: product
   value: Filippo reads the battery as something he understands, such as Good or Replace
@@ -394,7 +394,10 @@
     - Below 10% the estimate reads "under 10% left", and with no usable voltage only
       the health word shows.
     - No raw battery number is shown.
-  modules: []
+  modules:
+    - Sources/ProtectCore/Records.swift
+    - Sources/ProtectSettings/ContentView.swift
+    - Sources/ProtectSettings/MenuBar.swift
   refs:
     - docs/superpowers/plans/2026-12-13-clear-battery-level.md
 # Filippo asked on 2026-12-13 for an Android app as an APK, built so it can later run on
