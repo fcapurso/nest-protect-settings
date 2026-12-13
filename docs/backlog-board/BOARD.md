@@ -4,17 +4,34 @@
 
 9 open, 12 shipped. Nothing is ready.
 
-1 of 36 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 35 are gaps.
+1 of 39 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 38 are gaps.
 
 ## In flight
 
-Nothing is being built.
+- Protect starts by itself at login (`open-at-login`)
 
 ## A — Do now
 
 High value, and urgent or blocking other work.
 
-Nothing in this band.
+<details>
+<summary><b>Protect starts by itself at login</b> · <code>open-at-login</code> · building · product · 4/2</summary>
+
+Do now. Filippo wants it in release 0.2.0.
+
+Value 4: Without it the menu bar watch and its notifications stop at every restart until Filippo opens the app. Effort 2: One small type around SMAppService, an app delegate and one menu item.
+
+Once installed, Protect starts in the background each time Filippo logs in, so the menu bar watch and its notifications work without him remembering to open the app, and he can turn that off if he does not want it.
+
+| # | Acceptance criterion | Covered by |
+|---|---|---|
+| 1 | The first time Protect runs from its app bundle, it adds itself as a login item, and after that only Filippo changes it. | gap |
+| 2 | When macOS starts Protect at login, the menu bar icon appears and the window does not open. | gap |
+| 3 | The menu bar menu has an Open at Login item with a tick while Protect starts at login. Choosing it turns starting at login off or on, and an off stays off. | gap |
+
+Refs: `docs/superpowers/plans/2026-12-13-open-at-login.md`
+
+</details>
 
 ## B — Do next
 
@@ -148,22 +165,11 @@ Leave it until the replace-by date is within a year, or until notifications ship
 
 Value 2: The replace-by date is years away and the alarm itself warns near its end of life. Effort 1: One more check once notifications exist.
 
-Bundle: background-app.
-
 Filippo is reminded in good time to buy a new alarm before the old one reaches the end of its life.
 
 No acceptance criteria yet.
 
 Refs: `docs/project-brief.md`
-
-</details>
-
-<details>
-<summary><b>Protect starts by itself at login</b> · <code>open-at-login</code> · idea · product</summary>
-
-Once installed, Protect starts in the background each time Filippo logs in, so the menu bar watch and its notifications work without him remembering to open the app, and he can turn that off if he does not want it.
-
-No acceptance criteria yet.
 
 </details>
 
