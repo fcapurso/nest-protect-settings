@@ -4,12 +4,13 @@
 
 8 open, 14 shipped. Nothing is ready.
 
-1 of 51 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 50 are gaps.
+1 of 55 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 54 are gaps.
 
 ## In flight
 
 - Reminder before the alarm's replace-by date (`replace-by-reminder`)
 - A battery level that makes sense (`clear-battery-level`)
+- A shared core for the phone and later platforms (`shared-kotlin-core`)
 - No line across the window's title bar (`title-bar-line`)
 
 ## A — Do now
@@ -141,7 +142,7 @@ Refs: `docs/project-brief.md`
 </details>
 
 <details>
-<summary><b>A shared core for the phone and later platforms</b> · <code>shared-kotlin-core</code> · idea · product · 3/4</summary>
+<summary><b>A shared core for the phone and later platforms</b> · <code>shared-kotlin-core</code> · building · product · 3/4</summary>
 
 Worth it only once the spike says go.
 
@@ -151,9 +152,14 @@ Bundle: android.
 
 The Android app, and later iOS and Windows, send exactly the same safe writes as the Mac app, checked by test files both cores read.
 
-No acceptance criteria yet.
+| # | Acceptance criterion | Covered by |
+|---|---|---|
+| 1 | A Kotlin core under kotlin/ signs in, reads and writes the alarm as ProtectCore does. | gap |
+| 2 | One folder of made-up test files is read by both the Swift and the Kotlin tests, so a change to one core's writes fails the other's tests until both agree. | gap |
+| 3 | The token swap is never sent with ALPN. | gap |
+| 4 | The pipeline's unit stage runs the Kotlin tests. | gap |
 
-Refs: `docs/superpowers/specs/2026-12-13-more-platforms.md`
+Refs: `docs/superpowers/specs/2026-12-13-more-platforms.md`, `docs/superpowers/specs/2026-12-13-android-sign-in-spike.md`, `docs/superpowers/plans/2026-12-13-shared-kotlin-core.md`
 
 </details>
 
