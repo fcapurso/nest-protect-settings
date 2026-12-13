@@ -40,6 +40,39 @@
 # banding is a judgment and a new idea should not turn the suite red until somebody has
 # formed one.
 
+android-apk-release:
+  band: B
+  value: 3
+  valueWhy: "Without it the app cannot be installed without a build."
+  effort: 2
+  effortWhy: "A CI job that signs the APK with a key kept in a secret."
+  bundle: android
+  verdict: "Ship together with the app."
+  seen:
+    status: idea
+    blockers: []
+android-app:
+  band: B
+  value: 4
+  valueWhy: "Settings from the phone Filippo always has with him."
+  effort: 3
+  effortWhy: "Sign-in, status, seven settings with confirmations, Keystore."
+  bundle: android
+  verdict: "The point of the Android work. Waits on the core."
+  seen:
+    status: idea
+    blockers: [shared-kotlin-core]
+android-sign-in-spike:
+  band: B
+  value: 4
+  valueWhy: "Everything Android depends on this answer."
+  effort: 2
+  effortWhy: "An Android WebView, the token swap and TLS without ALPN on a real phone."
+  bundle: android
+  verdict: "Do first of the Android work. Its answer is a go or no-go for the rest."
+  seen:
+    status: idea
+    blockers: []
 clear-battery-level:
   band: B
   value: 2
@@ -93,6 +126,17 @@ settings-snapshots:
   seen:
     status: idea
     blockers: []
+shared-kotlin-core:
+  band: B
+  value: 3
+  valueWhy: "Keeps every platform's writes identical, which is what keeps the alarm safe."
+  effort: 4
+  effortWhy: "Port about a thousand lines of Swift and make both test suites read shared files."
+  bundle: android
+  verdict: "Worth it only once the spike says go."
+  seen:
+    status: idea
+    blockers: [android-sign-in-spike]
 sign-in-tips:
   band: B
   value: 2
