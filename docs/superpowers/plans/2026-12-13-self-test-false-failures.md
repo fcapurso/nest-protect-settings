@@ -275,3 +275,33 @@ push. Do not open a pull request and do not merge.
 - `git diff --stat origin/main...HEAD` now lists the same six files, with this report's
   additions counted in the plan file's line.
 - `git grep -c -F '"us"' -- Sources/ProtectCore/Records.swift` still prints nothing (exit 1).
+
+## Review record
+
+### Checks re-run
+
+Run by the sprint session with git 2.43.0 and Node 22.23.5 on Linux x86_64.
+
+- Check 1: https://github.com/fcapurso/nest-protect-settings/actions/runs/49087073146 is on `4b8a320`, concluded `success`, and its log shows `SelfTestTests` with 3 tests and 0 failures. Later commits change only the plan, catalog and board.
+- Check 3, `git diff --stat origin/main...HEAD`: 6 files, all in the File Structure table.
+- Check 4: `"us"` does not appear in `Records.swift`, and `"pir"` appears on the list line.
+- The Swift diff is the plan's verbatim code. I read it line by line.
+
+### Found
+
+Public exposure: nothing. Tests use `topaz.FAKE` and no real values.
+
+Criterion 2, the green ring, needs no separate test. On main, `RingState` in `AlarmDrawing.swift` reads `alarm.selfTests`, and on `plan/background-app` `AlarmHealth` reads the same property, so both now see only the eight parts. Filippo's window shows the result on his next build.
+
+### Outstanding disposition
+
+- Green ring on the real alarm: Filippo sees it on the next build he opens, the menu bar build of PR 10. No separate entry is needed, because the menu bar check's step 1 expects a plain all clear icon.
+- Commit attribution on the executor's commits names the model this session's instructions gave. No change needed.
+
+### Learnings routed
+
+None generalise. The reason for each excluded part is in the code comment, and the item's comment in the catalog.
+
+### Merged because
+
+The filter matches the evidence from ha-nest-protect and Google's sensor list, and its tests pass on macOS.
