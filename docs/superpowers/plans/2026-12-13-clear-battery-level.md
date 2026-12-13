@@ -297,7 +297,7 @@ Every file in the diff appears in the File Structure table. The worktree used is
 - NOTICE: the plan says to add the battery sentence "on its own line, before 'The ha-nest-protect licence'". In the file that phrase sits on the same line as "also ported to Swift." So I put the battery sentence on its own line after "also ported to Swift." and started a new line with "The ha-nest-protect licence, which gpsoauth's matches:". No wording was changed.
 - The board: `docs/backlog-board/BOARD.md` changed in the catalog commit because the board hook rebuilt it. I did not edit it by hand.
 - Commit trailers use the Opus 5.5 co-author line the executor brief gave, not the Haiku line in the session attribution.
-- Commit order: the implementation is c7b609e's parent, 681cc32, and the catalog change is c7b609e. Both were pushed before the macOS run, which ran on 681cc32. The catalog commit is docs only and touches no Swift path, so the run stays valid for the Swift code.
+- Commit order: the Swift code is 681cc32, and the catalog change is c7b609e. The macOS run ran on 681cc32. The catalog commit is docs only and touches no Swift path, so the run stays valid for the Swift code.
 
 ### What the plan got wrong
 
