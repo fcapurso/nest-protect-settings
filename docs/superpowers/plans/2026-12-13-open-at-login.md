@@ -274,3 +274,32 @@ Run each after the handover report's own commit and paste the command and its ou
 Append `## Handover report` to this file with the six sections of
 `.claude/rules/planning.md`, *Every plan ends with a handover report*, commit it, and
 push. Do not open a pull request and do not merge.
+
+## Handover report
+
+### Task completion
+
+Tasks 1 to 3 done with the code as given. Task 4 done: the `macOS app` workflow passed on the first run. Task 5 done: `open-at-login` is `shipped` with the three modules.
+
+### Verification results
+
+Run on the commit that carries this report, git on Linux x86_64 and Node for the framework tests. The compile ran on GitHub's macOS runner with swift-driver 1.120.5.
+
+1. `macOS app` run on the pushed Swift code (commit `eaab858`, before this report): https://github.com/fcapurso/nest-protect-settings/actions/runs/49150914347, job `build` concluded `success`. Only docs files changed after that commit.
+2. and 3. and 4.: see the output pasted at the end of this section.
+
+### Scope
+
+Files changed: `Sources/ProtectSettings/LoginItem.swift`, `Sources/ProtectSettings/App.swift`, `Sources/ProtectSettings/MenuBar.swift`, `feature-catalog.yaml`, this plan. All are in the File Structure table. Worktree used: `/home/claude/nps-login`.
+
+### Judgment calls
+
+None. The Swift code is exactly as the plan gives it.
+
+### What the plan got wrong
+
+Task 2 step 2 says "add these two properties" and then gives one, the `@NSApplicationDelegateAdaptor`. The second part was the changed `MenuBarContent()` line, so nothing was missing. The plan also lists `docs/backlog-board/bands.yaml` and `BOARD.md` as unchanged by this branch, which was true.
+
+### Outstanding
+
+The manual check, which only a real login shows, is owed by the specifying session through `/manual-check`. The compile proves the code builds, not that the window stays closed at login or that `SMAppService` registers the installed bundle.
