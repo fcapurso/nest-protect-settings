@@ -31,6 +31,20 @@ recorded through `/manual-check`. Newest first.
 
 ## Entries
 
+### 2026-12-13 — Protect starts by itself at login (interactive)
+
+- **Change:** `plan/open-at-login`, the disk image the `macOS app` workflow builds for it, on Filippo's Mac
+- **Pre-conditions:** Protect quit, this build copied to Applications over the old one, then opened once from Applications
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Click the Protect icon in the menu bar and take a screenshot | The menu has Open at Login with a tick |
+| 2 | Log out and log back in, then take a screenshot of the desktop | The Protect icon is in the menu bar and no Protect window opened |
+| 3 | Choose Open at Login in the menu, so the tick goes, then log out and back in | Protect is not running after the login: no icon in the menu bar |
+| 4 | Open Protect from Applications, click the menu bar icon and take a screenshot | The window opens and Open at Login has no tick, so the off stayed off |
+
+- **Result:** pass. Filippo found all four steps as expected (2026-12-13)
+
 ### 2026-12-12 — Protect in the menu bar, with notifications (interactive)
 
 - **Change:** `plan/background-app`, the disk image the `macOS app` workflow builds for it, on Filippo's Mac
