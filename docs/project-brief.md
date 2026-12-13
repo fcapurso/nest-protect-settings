@@ -29,6 +29,6 @@ Small, about 15 hours over two or three steps. The tool must work before 25 Janu
 
 - Firmware, alarm tests, hush, or anything else that could stop the alarm from working. The core refuses to write any field outside an allow list.
 - Local or Bluetooth control. The research found no usable path.
-- Other platforms, a server, Home Assistant, Homey or Google Home integration.
+- iOS, Windows, a server, Home Assistant, Homey or Google Home integration. Android is in scope since 13 December 2026, as an APK built with Kotlin Multiplatform, each platform with its own native look (docs/superpowers/specs/2026-12-13-more-platforms.md).
 - Google's logos, photos or the bare product name as the app's name. They would make the app look official.
 - Notarised releases. They need a paid Apple developer account. Releases are ad hoc signed disk images built in CI, and the README says how to allow the app once.
