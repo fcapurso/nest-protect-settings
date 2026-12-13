@@ -335,7 +335,7 @@
     - menu-bar-status
 - id: replace-by-reminder
   title: Reminder before the alarm's replace-by date
-  status: building
+  status: shipped
   type: feature
   layer: product
   value: Filippo is reminded in good time to buy a new alarm before the old one reaches
@@ -345,7 +345,9 @@
       another once it is 30 days away or less, and another once it has passed.
     - Each of those notifications is sent once, also across restarts of the app.
     - The rules are unit tests in the core, with made-up dates.
-  modules: []
+  modules:
+    - Sources/ProtectCore/Watch.swift
+    - Sources/ProtectSettings/AppModel.swift
   refs:
     - docs/project-brief.md
     - docs/superpowers/plans/2026-12-13-replace-by-reminder.md
