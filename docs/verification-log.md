@@ -44,9 +44,17 @@ recorded through `/manual-check`. Newest first.
 | 4 | Turn Wi-Fi off, choose Check now twice, then turn Wi-Fi on | macOS asks whether Protect may show notifications, and after allowing, one notification says Protect could not read the alarm |
 | 5 | Choose Check now once more | The menu shows a new Last read time and no further notification appears |
 
-- **Result:** pending
+- **Result:** fail at step 1. Filippo found steps 1 to 5 as expected, but a thin horizontal line ran across the window's title bar, through the title and the refresh button (2026-12-13)
 - **Notes:** the amber and red states and the 6-hour schedule are covered by unit tests, not by making the alarm fail or waiting 6 hours
 - **Closes:** `menu-bar-status` — criteria 1 and 2 for all clear, criterion 3 for the launch read · `problem-notifications` — criterion 1, criterion 3
+
+#### Round 2 — 2026-12-13 — the toolbar holds one item that swaps the refresh button for a spinner
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Open Protect and look at the window's title bar, then take a screenshot | No line across the title bar, the title and the refresh button clear |
+
+- **Result:** pending
 
 ### 2026-12-12 — The app is called Protect (visual)
 

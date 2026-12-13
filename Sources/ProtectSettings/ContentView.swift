@@ -76,14 +76,19 @@ struct MainView: View {
         .scrollContentBackground(.hidden)
         .background(Theme.background)
         .toolbar {
+            // One item that swaps the button for a circular spinner. With a second item
+            // holding only an unstyled `ProgressView`, a line showed across the whole title
+            // bar on macOS 26.
             ToolbarItem {
-                Button { Task { await model.refresh() } } label: {
-                    Label("Refresh", systemImage: "arrow.clockwise")
+                if model.busy {
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .controlSize(.small)
+                } else {
+                    Button { Task { await model.refresh() } } label: {
+                        Label("Refresh", systemImage: "arrow.clockwise")
+                    }
                 }
-                .disabled(model.busy)
-            }
-            ToolbarItem {
-                if model.busy { ProgressView().controlSize(.small) }
             }
         }
         .safeAreaInset(edge: .bottom) {

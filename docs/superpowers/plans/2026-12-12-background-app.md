@@ -316,7 +316,8 @@ Public exposure: nothing. The diff holds no serials, ids, tokens, names or paths
 
 - The warning and alarm icons use `NSColor.systemOrange` and `.systemRed` instead of `Theme.warning` and `Theme.alarm`. That is a reasonable call, since the Theme colours are tuned for the window card and a non-template image does not adapt to the menu bar's appearance. Filippo's check covers how it looks.
 - "Last read" in the menu is a relative time worked out when the menu is drawn. It can lag by a minute or so while the menu stays open, which is harmless.
-- No fixes were made in review.
+- No fixes were made in the first review.
+- Fixed in review on 2026-12-13, after Filippo's check: a thin line ran across the window's title bar. The toolbar had two items, the refresh button and a second one holding only an unstyled `ProgressView` while busy. It now has one item that shows the button, or a circular spinner while busy. This is a small, declared fix by the reviewer, so Filippo's round 2 look at the title bar is its check. The cause is not proven, since the line cannot be reproduced without a Mac.
 
 ### Outstanding disposition
 
