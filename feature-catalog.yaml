@@ -368,3 +368,55 @@
   acceptanceCriteria: []
   modules: []
   refs: []
+# Filippo asked on 2026-12-13 for an Android app as an APK, built so it can later run on
+# iOS and Windows. The Mac app stays. Scoping and the choice of approach are in the spec.
+- id: android-sign-in-spike
+  title: Can Protect sign in on an Android phone?
+  status: idea
+  type: spike
+  layer: product
+  value: Before building an Android app, Filippo knows whether Google's sign-in and the
+    token swap work from an app on his phone, so no work is spent on a dead end.
+  acceptanceCriteria: []
+  modules: []
+  refs:
+    - docs/superpowers/specs/2026-12-13-more-platforms.md
+- id: shared-kotlin-core
+  title: A shared core for the phone and later platforms
+  status: idea
+  type: chore
+  layer: product
+  value: The Android app, and later iOS and Windows, send exactly the same safe writes
+    as the Mac app, checked by test files both cores read.
+  acceptanceCriteria: []
+  modules: []
+  refs:
+    - docs/superpowers/specs/2026-12-13-more-platforms.md
+  blockedBy:
+    - android-sign-in-spike
+- id: android-app
+  title: Protect on Android
+  status: idea
+  type: feature
+  layer: product
+  value: Filippo signs in, sees the alarm's status and changes its settings from his
+    phone, with the same confirmations as on the Mac.
+  acceptanceCriteria: []
+  modules: []
+  refs:
+    - docs/superpowers/specs/2026-12-13-more-platforms.md
+  blockedBy:
+    - shared-kotlin-core
+- id: android-apk-release
+  title: An APK with every release
+  status: idea
+  type: feature
+  layer: product
+  value: Filippo installs the Android app from the GitHub release page, as he does the
+    Mac disk image, without building anything.
+  acceptanceCriteria: []
+  modules: []
+  refs:
+    - docs/superpowers/specs/2026-12-13-more-platforms.md
+  after:
+    - android-app
