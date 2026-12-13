@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Builds "Settings for Nest Protect.app" into build/, for Apple silicon Macs.
+# Builds "Protect.app" into build/, for Apple silicon Macs.
 # Needs macOS 14 or later and Xcode or the Xcode Command Line Tools.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-APP_NAME="Settings for Nest Protect"
+APP_NAME="Protect"
 BUNDLE_ID="io.github.fcapurso.nest-protect-settings"
 VERSION="${VERSION:-$(tr -d '[:space:]' < VERSION)}"
 APP="build/$APP_NAME.app"

@@ -30,7 +30,7 @@ It is not for anyone who needs a supported product, an always-on bridge, Home As
 1. Download the `.dmg` from the [latest release](https://github.com/fcapurso/nest-protect-settings/releases/latest), open it and drag the app to Applications.
 2. Allow it once. The app is signed ad hoc and not notarised by Apple, because that needs a paid developer account, so macOS blocks the first launch:
    1. Open the app from Applications. macOS says it cannot check it. Click Done.
-   2. Open System Settings, then Privacy & Security. Scroll down to the message about Settings for Nest Protect and click Open Anyway. Confirm with your password or Touch ID.
+   2. Open System Settings, then Privacy & Security. Scroll down to the message about Protect and click Open Anyway. Confirm with your password or Touch ID.
    3. Open the app again and click Open Anyway.
 
    Each release also lists the disk image's SHA-256, to check the download with `shasum -a 256`.

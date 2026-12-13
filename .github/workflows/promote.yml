@@ -75,7 +75,7 @@ jobs:
           set -euo pipefail
           scripts/build-app.sh
           scripts/make-dmg.sh
-          hdiutil verify "build/Settings-for-Nest-Protect-$VERSION.dmg"
+          hdiutil verify "build/Protect-$VERSION.dmg"
       - name: Tag the commit and push only the tag
         run: |
           set -euo pipefail
@@ -86,8 +86,8 @@ jobs:
         run: |
           set -euo pipefail
           gh release create "v$VERSION" \
-            "build/Settings-for-Nest-Protect-$VERSION.dmg" \
-            "build/Settings-for-Nest-Protect-$VERSION.dmg.sha256" \
+            "build/Protect-$VERSION.dmg" \
+            "build/Protect-$VERSION.dmg.sha256" \
             --title "Settings for Nest Protect $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md" \
             --verify-tag

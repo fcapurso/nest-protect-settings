@@ -27,9 +27,9 @@ jobs:
       - run: swift --version
       - run: swift test
       - run: scripts/build-app.sh
-      - run: test -x "build/Settings for Nest Protect.app/Contents/MacOS/ProtectSettings"
+      - run: test -x "build/Protect.app/Contents/MacOS/ProtectSettings"
       - run: scripts/make-dmg.sh
-      - run: hdiutil verify "build/Settings-for-Nest-Protect-$(tr -d '[:space:]' < VERSION).dmg"
+      - run: hdiutil verify "build/Protect-$(tr -d '[:space:]' < VERSION).dmg"
       # The disk image of this build, kept for a week, so a branch can be tried on a
       # Mac before it merges.
       - uses: actions/upload-artifact@v4
