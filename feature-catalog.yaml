@@ -382,14 +382,21 @@
 # millivolts rather than a percentage. Shaping must confirm the unit before choosing words.
 - id: clear-battery-level
   title: A battery level that makes sense
-  status: idea
+  status: building
   type: improvement
   layer: product
   value: Filippo reads the battery as something he understands, such as Good or Replace
     soon, instead of a raw number like 4749 that says nothing about how much is left.
-  acceptanceCriteria: []
+  acceptanceCriteria:
+    - The window and the menu bar show the battery as Good or Replace soon, from the
+      health the alarm reports, followed by an estimate of what is left rounded to the
+      nearest 10%, such as "Good, about 40% left".
+    - Below 10% the estimate reads "under 10% left", and with no usable voltage only
+      the health word shows.
+    - No raw battery number is shown.
   modules: []
-  refs: []
+  refs:
+    - docs/superpowers/plans/2026-12-13-clear-battery-level.md
 # Filippo asked on 2026-12-13 for an Android app as an APK, built so it can later run on
 # iOS and Windows. The Mac app stays. Scoping and the choice of approach are in the spec.
 - id: android-sign-in-spike

@@ -81,17 +81,7 @@ clear-battery-level:
   effortWhy: "One line of text in the window and the menu, once the unit is confirmed."
   verdict: "Small and worth doing next. Shaping must check what the number means before showing it."
   seen:
-    status: idea
-    blockers: []
-open-at-login:
-  band: A
-  value: 4
-  valueWhy: "Without it the menu bar watch and its notifications stop at every restart until Filippo opens the app."
-  effort: 2
-  effortWhy: "One small type around SMAppService, an app delegate and one menu item."
-  verdict: "Do now. Filippo wants it in release 0.2.0."
-  seen:
-    status: shipped
+    status: building
     blockers: []
 replace-by-reminder:
   band: D
