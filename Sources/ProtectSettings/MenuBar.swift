@@ -36,6 +36,7 @@ struct MenuBarLabel: View {
 
 struct MenuBarContent: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var loginItem: LoginItem
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -53,6 +54,19 @@ struct MenuBarContent: View {
         Button("Open Protect…") {
             openWindow(id: "main")
             NSApplication.shared.activate(ignoringOtherApps: true)
+        }
+        if loginItem.isAvailable {
+            Divider()
+            Toggle("Open at Login", isOn: Binding(
+                get: { loginItem.isOn },
+                set: { loginItem.set($0) }
+            ))
+            if loginItem.needsApproval {
+                Button("Allow Protect in Login Items…") { loginItem.openLoginItemsSettings() }
+            }
+            if let problem = loginItem.problem {
+                Text(problem)
+            }
         }
         Divider()
         Button("Quit Protect") { NSApplication.shared.terminate(nil) }
