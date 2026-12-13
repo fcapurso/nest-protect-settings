@@ -260,3 +260,18 @@ push. Do not open a pull request and do not merge.
 - Review and merge by the sprint session (parent review, per the plan). Not opened, not merged.
 - The second acceptance criterion needs the reviewer's view (see Judgment calls).
 - The live alarm has not been tested. The plan does not require it.
+
+### Rerun after the report's own commit (`704f584`)
+
+- `npm --prefix .tropis test` (Linux x86_64, Node v22.23.5):
+  ```
+  Test Suites: 1 failed, 14 passed, 15 total
+  Tests:       1 failed, 97 passed, 98 total
+  ```
+  The failure is `guards/review-record.test.js`, "gives every executed plan a review
+  record": `2026-12-13-self-test-false-failures.md: a handover report and no review
+  record`. The plan says this guard fails until review, so it is the expected result and
+  is left for the reviewing session to close with the review record.
+- `git diff --stat origin/main...HEAD` now lists the same six files, with this report's
+  additions counted in the plan file's line.
+- `git grep -c -F '"us"' -- Sources/ProtectCore/Records.swift` still prints nothing (exit 1).
