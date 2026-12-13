@@ -43,7 +43,7 @@ recorded through `/manual-check`. Newest first.
 | 3 | Choose About Protect in the app menu | The About box says Protect, with the line Settings for Nest Protect, not affiliated with Google |
 | 4 | Choose Forget Google sign-in, then look at the sign-in screen | Under Sign in it says Settings for Nest Protect, not affiliated with Google |
 
-- **Result:** pending
+- **Result:** pass. Filippo checked the build on his Mac, sent a screenshot of the window titled Protect, and said "name is OK" (2026-12-13)
 - **Notes:** step 4 signs you out, so sign in again afterwards
 - **Closes:** `short-app-name` — criteria 1 and 2
 
