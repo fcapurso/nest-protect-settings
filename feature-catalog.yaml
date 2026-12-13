@@ -339,7 +339,7 @@
 # first-generation ultrasonic sensor, which the second generation does not have.
 - id: self-test-false-failures
   title: Self tests show failures the Nest app does not
-  status: building
+  status: shipped
   type: bug
   layer: product
   value: Protect says the alarm is healthy when the Nest app does, so the window, the menu
@@ -349,6 +349,7 @@
       buzzer, LED, motion, humidity and Wi-Fi, and ignores the heat and ultrasonic fields.
     - An alarm whose only false self test fields are heat and ultrasonic shows a green ring
       and "All clear".
-  modules: []
+  modules:
+    - Sources/ProtectCore/Records.swift
   refs:
     - docs/superpowers/plans/2026-12-13-self-test-false-failures.md
