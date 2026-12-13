@@ -178,3 +178,85 @@ Run each after the handover report's own commit and paste the command and its ou
 Append `## Handover report` to this file with the six sections of
 `.claude/rules/planning.md`, *Every plan ends with a handover report*, commit it, and
 push. Do not open a pull request and do not merge.
+
+## Handover report
+
+### Task completion
+
+- Task 1 (the filter): done as written. `Sources/ProtectCore/Records.swift` now has
+  `public static let selfTestParts` and `selfTests` reads only those eight parts.
+- Task 2 (tests): done as written. `Tests/ProtectCoreTests/SelfTestTests.swift` created.
+  `JSONValue` has a `.bool` case, so no substitution was needed.
+- Task 3 (compile and test on macOS): done. Commit `4b8a320` pushed; `macOS app` run
+  `49087073146` (workflow_dispatch) concluded `success`, job `build` `success`.
+- Task 4 (ship the item): done. `feature-catalog.yaml` sets `self-test-false-failures` to
+  `shipped` with `modules` as a YAML list of `Sources/ProtectCore/Records.swift`.
+
+### Verification results
+
+1. macOS run on the pushed code. Command:
+   `gh api -X POST repos/fcapurso/nest-protect-settings/actions/workflows/macos-app.yml/dispatches -f ref=plan/self-test-parts`
+   Run: https://github.com/fcapurso/nest-protect-settings/actions/runs/49087073146
+   Head `4b8a32004d54afa9898bf8d41a02bd04e3a0eb4a`. Status `completed`, conclusion `success`,
+   job `build` (id 150994923541) `success`.
+   Log lines from the job log:
+   ```
+   Test Suite 'SelfTestTests' passed at 2026-12-13 08:27:09.649.
+   Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+   Executed 22 tests, with 0 failures (0 unexpected) in 0.019 (0.020) seconds
+   ```
+   The run was on `4b8a320`. The two later commits (`ecbdfc4` shipping the item and this
+   report's commit) change no file under the workflow's paths (`Package.swift`,
+   `Sources/**`, `Tests/**`, `scripts/**`, `VERSION`), so no rerun was needed for them.
+   Tool: GitHub Actions, `macos-15` runner, Swift test output as printed by the job.
+2. `npm --prefix .tropis test` (run in the container, Linux x86_64, Node v22.23.5,
+   git 2.43.0). Output tail:
+   ```
+   Test Suites: 15 passed, 15 total
+   Tests:       98 passed, 98 total
+   ```
+   All pass. The review-record guard for this plan passed too, so nothing is pending on it.
+3. `git diff --stat origin/main...HEAD` (before this report's commit):
+   ```
+   Sources/ProtectCore/Records.swift                  |  14 +-
+   Tests/ProtectCoreTests/SelfTestTests.swift         |  29 ++++
+   docs/backlog-board/BOARD.md                        |  16 +-
+   docs/backlog-board/bands.yaml                      |  21 ++-
+   .../plans/2026-12-13-self-test-false-failures.md   | 180 +++++++++++++++++++++
+   feature-catalog.yaml                               |  19 +++
+   6 files changed, 262 insertions(+), 17 deletions(-)
+   ```
+   Every file is in the File Structure table. `BOARD.md` is rebuilt by the board hook, and
+   `bands.yaml` and the plan file were committed by the specifying session.
+4. `git grep -n -F '"us"' -- Sources/ProtectCore/Records.swift` printed nothing (exit 1).
+   `git grep -n -F '"pir"' -- Sources/ProtectCore/Records.swift` printed:
+   `Sources/ProtectCore/Records.swift:89:        "smoke", "co", "speaker", "buzzer", "led", "pir", "hum", "wifi",`
+
+### Scope
+
+- Worktree used: `/home/claude/nps-selftest` on branch `plan/self-test-parts`, the
+  worktree the plan named. No other checkout was touched.
+- Commits on the branch: `4b8a320` (fix, core and tests), `ecbdfc4` (shipped status).
+  Pushed to `origin/plan/self-test-parts`. No pull request opened, nothing merged.
+
+### Judgment calls
+
+- The test file's commit used the author attribution given in the dispatch prompt
+  (Claude Opus 5.5), as instructed.
+- The second acceptance criterion ("a green ring and All clear") is not covered by a
+  test that reads the ring or the "All clear" text. The ring reads `selfTests` through
+  the window code, which is not unit-testable on Linux, and the plan says no manual-check
+  entry is owed. The reviewer should decide whether the `plan/background-app` menu bar
+  check covers this criterion before the item is treated as fully verified.
+
+### What the plan got wrong
+
+- Nothing that could not work as written. The plan's Task 3 says the run is started after
+  pushing; the `macos-app` workflow has no push trigger for plan branches, so the
+  `workflow_dispatch` call was required, as the plan said.
+
+### Outstanding
+
+- Review and merge by the sprint session (parent review, per the plan). Not opened, not merged.
+- The second acceptance criterion needs the reviewer's view (see Judgment calls).
+- The live alarm has not been tested. The plan does not require it.
