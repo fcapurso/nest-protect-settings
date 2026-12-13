@@ -287,28 +287,50 @@
 # Filippo, /scope on 2026-12-12. Items 1 to 3 need the app to keep running, as a menu bar
 # app, which changes the brief's "started only when needed". Shaping decides how often it
 # may read, since every read signs in to Google.
+# Filippo chose on 2026-12-12 to read every 6 hours, since each read signs in to Google.
 - id: menu-bar-status
   title: Battery and alarm status in the menu bar
-  status: idea
+  status: shipped
   type: feature
   layer: product
   value: Filippo sees at a glance in the menu bar whether the alarm is fine and how its
     battery is, without opening a window.
-  acceptanceCriteria: []
-  modules: []
+  acceptanceCriteria:
+    - While the app runs, a Protect icon sits in the menu bar. Its symbol and colour show
+      the alarm's state, plain when all clear, amber when the battery or a self test
+      needs attention, red when smoke, CO or heat is reported, and a question mark when
+      no read has worked yet.
+    - Clicking the icon shows the state, the battery level, when the alarm was last read,
+      and the actions Check now, Open Protect and Quit.
+    - The app reads the alarm when it starts and then every 6 hours while it runs, also
+      with the window closed.
+  modules:
+    - Sources/ProtectSettings/MenuBar.swift
+    - Sources/ProtectSettings/App.swift
+    - Sources/ProtectSettings/AppModel.swift
   refs:
     - docs/project-brief.md
+    - docs/superpowers/plans/2026-12-12-background-app.md
 - id: problem-notifications
   title: Notifications when something needs attention
-  status: idea
+  status: shipped
   type: feature
   layer: product
   value: Filippo is told on his Mac when the battery runs low, a self test fails, or the
     API stops answering, instead of finding out by chance.
-  acceptanceCriteria: []
-  modules: []
+  acceptanceCriteria:
+    - The first time the app has something to report, macOS asks Filippo whether Protect
+      may show notifications.
+    - A read that finds the alarm needing attention or in alarm sends one notification
+      saying why, and no other is sent for it until a read finds the alarm all clear.
+    - When two reads in a row fail, one notification says the alarm could not be read
+      and why, and no other is sent for it until a read works again.
+  modules:
+    - Sources/ProtectCore/Watch.swift
+    - Sources/ProtectSettings/Notifier.swift
   refs:
     - docs/project-brief.md
+    - docs/superpowers/plans/2026-12-12-background-app.md
   after:
     - menu-bar-status
 - id: replace-by-reminder

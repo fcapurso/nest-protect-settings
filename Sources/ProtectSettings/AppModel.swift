@@ -27,17 +27,46 @@ final class AppModel: ObservableObject {
     @Published var checkRanAt: Date?
     @Published var busy = false
     @Published var message: String?
+    /// When a read last reached `.ready`.
+    @Published private(set) var lastRead: Date?
+
+    /// Each read signs in to Google, so the app reads only this often.
+    static let readInterval: TimeInterval = 6 * 60 * 60
+    /// How often the schedule looks at the clock. A Mac that slept through the due time reads soon after waking.
+    private static let checkEvery: Duration = .seconds(15 * 60)
 
     private var credential: Credential?
     /// True once the current credential worked, so only a working one goes to the Keychain.
     private var credentialConfirmed = false
     private let client = ProtectClient(authTransport: PlainTLSTransport())
+    private var tracker = NoticeTracker()
+    private let notifier = Notifier()
+    private var schedule: Task<Void, Never>?
 
     init() {
         credential = Keychain.load()
         credentialConfirmed = credential != nil
         phase = credential == nil ? .needsSignIn : .loading
+        schedule = Task { [weak self] in
+            if await self?.hasSignIn == true { await self?.refresh() }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: Self.checkEvery)
+                guard let self else { return }
+                if self.readIsDue { await self.refresh() }
+            }
+        }
     }
+
+    deinit { schedule?.cancel() }
+
+    private var readIsDue: Bool {
+        guard hasSignIn, !busy else { return false }
+        guard let lastRead else { return true }
+        return Date().timeIntervalSince(lastRead) >= Self.readInterval
+    }
+
+    /// The selected alarm's health, nil until something has been read.
+    var health: AlarmHealth? { alarm.map(AlarmHealth.init(alarm:)) }
 
     var hasSignIn: Bool { credential != nil }
 
@@ -118,9 +147,18 @@ final class AppModel: ObservableObject {
             var current = try await openSession(credential)
             snapshot = try await client.load(&current)
             phase = .ready
+            lastRead = Date()
+            if let alarm {
+                notify(.read(AlarmHealth(alarm: alarm), reasons: AlarmHealth.reasons(for: alarm)))
+            }
         } catch {
             phase = .failed(error.localizedDescription)
+            notify(.failed(error.localizedDescription))
         }
+    }
+
+    private func notify(_ outcome: ReadOutcome) {
+        if let notice = tracker.record(outcome) { notifier.deliver(notice) }
     }
 
     func apply(_ change: SettingChange) async {
