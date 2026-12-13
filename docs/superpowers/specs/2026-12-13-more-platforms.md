@@ -50,6 +50,19 @@ both agree.
 Flutter is the close second. It would be the better pick if one shared look on every
 platform, the Mac included, mattered more than a native Android app.
 
+## Decision
+
+On 13 December 2026 Filippo chose Kotlin Multiplatform, with one rule: each platform looks
+like its own platform, not one shared look everywhere. So only the core is shared. Each
+app draws its own screens with the platform's own toolkit:
+
+- Android: Jetpack Compose with Material 3, the standard Android look.
+- macOS: the existing SwiftUI app, unchanged.
+- iOS, if wanted: SwiftUI, which can reuse the Swift `ProtectCore` directly.
+- Windows, if wanted: a native Windows toolkit, chosen when that platform is asked for.
+
+Compose Multiplatform's shared screens are not used.
+
 ## Estimate
 
 About 11 effort points in this project's scale, a sprint about the size of Sprint 1:
