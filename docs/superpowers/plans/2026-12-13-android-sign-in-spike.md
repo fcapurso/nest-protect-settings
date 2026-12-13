@@ -260,3 +260,32 @@ Every file is in the File Structure table. Checkouts used: `/home/claude/nps-spi
 - The real sign-in (`oauth_token` appearing, any second step, and the swap returning a `Token`) is only for Filippo's combined Sprint 2 check.
 - `HttpsURLConnection` not offering ALPN to this host is observed, not documented.
 - The repository's own pipeline also ran on the probe branch push and its result was not read.
+
+## Review record
+
+### Checks re-run
+
+- The final probe run's job logs, read with `gh api repos/fcapurso/nest-protect-settings/actions/jobs/<id>/logs` and `grep -a -c "PROBE "` (gh 2.x and GNU grep on Linux x86_64): run 49167874242, job `android` success with 33 `PROBE` lines, job `jvm` success with 3. The lines quoted in the findings are there: `PROBE android no-alpn ... HTTP/1.1 403 Forbidden ... Error=BadAuthentication`, `PROBE android https-url-connection status=403 body=[Error=BadAuthentication]`, `PROBE jvm no-alpn ... HTTP/1.1 403 Forbidden`, both ALPN cases negotiating `alpn=h2` with no HTTP/1.1 answer, and `PROBE cookies accounts.google.com names=[__Host-GAPS, OTZ, NID]`.
+- `git grep -n -i -E` for the three token patterns under `docs/` matches only the plan's own Checks line. The findings document has none.
+- The diff against `origin/main` is the findings, this plan, the backlog item's move to shipped and the rebuilt board, all in the File Structure table.
+
+### Found
+
+Public exposure: read the findings and the plan's additions for private material. Nothing private: no account, cookie value, token, serial or address. The runner's cloud region is GitHub's, not Filippo's.
+
+The findings' advice to send `User-Agent: GoogleAuth/1.4` matches what the Mac core already sends (`Sources/ProtectCore/GoogleAccount.swift`), so it adds no new identifier. Nothing else beyond the handover.
+
+### Outstanding disposition
+
+- Real sign-in on a real phone, the `oauth_token` cookie, any second step and the swap returning a `Token`: observed by Filippo in his combined Sprint 2 check of the Android app, item `android-app`.
+- HttpOnly flags, a current WebView and a home line against a data centre: covered by the same real-phone check, since a working sign-in there settles all three.
+- `HttpsURLConnection` not offering ALPN is observed, not documented: the `shared-kotlin-core` plan keeps the raw socket as the fallback, as the findings say.
+- The repository pipeline on the probe branch: dropped, the probe branch is never merged and its pipeline result says nothing about the spike.
+
+### Learnings routed
+
+No durable change. The ALPN rule for Android is recorded in the findings, which the Android plans will cite, and becomes a rule in the Kotlin core's area when that code exists.
+
+### Merged because
+
+Every question the spike asked has a probe answer anyone can open, and the one thing it cannot answer is named and assigned to Filippo's combined check.
