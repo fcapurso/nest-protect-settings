@@ -208,3 +208,55 @@ Append `## Handover report` to this file with the six sections of
 `.claude/rules/planning.md`, *Every plan ends with a handover report*, commit it on
 `plan/android-sign-in-spike`, and push that branch. Do not open a pull request, do not
 merge, and do not delete the probe branch.
+
+## Handover report
+
+### Task completion
+
+- Task 1 done: `probe/AlpnProbe.java` and the `jvm` job, on `spike/android-sign-in-probe`.
+- Task 2 done: the Android module under `probe/android/` and the `android` job.
+- Task 3 done: `docs/superpowers/specs/2026-12-13-android-sign-in-spike.md`, answer go with conditions.
+- Task 4 done: `android-sign-in-spike` is `shipped` in `feature-catalog.yaml`, `modules: []`.
+
+Probe runs (workflow `android-spike`, branch `spike/android-sign-in-probe`):
+
+- https://github.com/fcapurso/nest-protect-settings/actions/runs/49166998106 (Android job build error, package name without a dot, JVM job passed)
+- https://github.com/fcapurso/nest-protect-settings/actions/runs/49167427944 (first working Android run)
+- https://github.com/fcapurso/nest-protect-settings/actions/runs/49167874242 (final, commit `ec3702e16f4e59a242f83e1dcf672b95dde696a2`, both jobs green)
+
+### Verification results
+
+Run on git 2.43.0 and node v22.23.5, Linux x86_64, after the findings commit.
+
+1. `git diff --stat origin/main...HEAD` printed `docs/backlog-board/BOARD.md`, the findings document and `feature-catalog.yaml` (3 files, 149 insertions, 27 deletions). The plan file is added by the report commit.
+2. `grep -a -c "PROBE " /tmp/and3.log` (the saved Android job log of the final run) printed `33`, at least 5.
+3. `git grep -n -i -E "<the three patterns>" -- docs/` matches one line, in this plan's own Checks section, which quotes the patterns. No document holds a token value. The findings document has no match.
+4. `npm --prefix .tropis test` printed `Test Suites: 15 passed, 15 total` and `Tests: 104 passed, 104 total`.
+
+The report's own commit was re-checked after committing, see the final note in the reply to the reviewer.
+
+### Scope
+
+Every file is in the File Structure table. Checkouts used: `/home/claude/nps-spike` for the plan branch, `/home/claude/nps-probe` for the probe branch. The board file was rebuilt by the hook on commit.
+
+### Judgment calls
+
+- No Gradle wrapper is committed, because this container has no Gradle to generate one. The workflow uses `gradle/actions/setup-gradle` with Gradle 8.7 and calls `gradle` directly.
+- The package and application id are `probe.app`, since Android refuses a name without a dot.
+- A `run.sh` wrapper dumps `PROBE` lines from logcat, because Gradle's output does not carry the test's logs.
+- The page is polled eight times at two second intervals so a late render is not missed.
+- The user agent variant is set with `WebSettings.setUserAgentString` and its effect is logged.
+
+### What the plan got wrong
+
+- It looked for `input[type=email]`. Google's page uses `input[type=text][name=identifier]`, so that selector reports false although the email field is on screen. The findings say so.
+- The ALPN case cannot get an HTTP/1.1 answer at all, since Google picks h2 and the raw HTTP/1.1 request then gets an HTTP/2 error frame. The findings report that as the failure mode.
+- Check 3 matches the plan's own text.
+
+### Outstanding
+
+- HttpOnly flags of the cookies are not proven, only that their names are readable.
+- The emulator's WebView is 113 and the runner is a data centre, so a real phone may differ.
+- The real sign-in (`oauth_token` appearing, any second step, and the swap returning a `Token`) is only for Filippo's combined Sprint 2 check.
+- `HttpsURLConnection` not offering ALPN to this host is observed, not documented.
+- The repository's own pipeline also ran on the probe branch push and its result was not read.
