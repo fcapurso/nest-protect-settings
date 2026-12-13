@@ -4,10 +4,11 @@
 
 9 open, 13 shipped. Nothing is ready.
 
-1 of 41 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 40 are gaps.
+1 of 44 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 43 are gaps.
 
 ## In flight
 
+- A battery level that makes sense (`clear-battery-level`)
 - No line across the window's title bar (`title-bar-line`)
 
 ## A — Do now
@@ -37,6 +38,25 @@ Refs: `docs/superpowers/plans/2026-12-13-title-bar-line.md`
 Worth doing, no deadline.
 
 <details>
+<summary><b>A battery level that makes sense</b> · <code>clear-battery-level</code> · building · product · 2/1</summary>
+
+Small and worth doing next. Shaping must check what the number means before showing it.
+
+Value 2: The battery health line already says OK or Replace soon, so the raw number only confuses. Effort 1: One line of text in the window and the menu, once the unit is confirmed.
+
+Filippo reads the battery as something he understands, such as Good or Replace soon, instead of a raw number like 4749 that says nothing about how much is left.
+
+| # | Acceptance criterion | Covered by |
+|---|---|---|
+| 1 | The window and the menu bar show the battery as Good or Replace soon, from the health the alarm reports, followed by an estimate of what is left rounded to the nearest 10%, such as "Good, about 40% left". | gap |
+| 2 | Below 10% the estimate reads "under 10% left", and with no usable voltage only the health word shows. | gap |
+| 3 | No raw battery number is shown. | gap |
+
+Refs: `docs/superpowers/plans/2026-12-13-clear-battery-level.md`
+
+</details>
+
+<details>
 <summary><b>Can Protect sign in on an Android phone?</b> · <code>android-sign-in-spike</code> · idea · product · 4/2</summary>
 
 Do first of the Android work. Its answer is a go or no-go for the rest.
@@ -50,19 +70,6 @@ Before building an Android app, Filippo knows whether Google's sign-in and the t
 No acceptance criteria yet.
 
 Refs: `docs/superpowers/specs/2026-12-13-more-platforms.md`
-
-</details>
-
-<details>
-<summary><b>A battery level that makes sense</b> · <code>clear-battery-level</code> · idea · product · 2/1</summary>
-
-Small and worth doing next. Shaping must check what the number means before showing it.
-
-Value 2: The battery health line already says OK or Replace soon, so the raw number only confuses. Effort 1: One line of text in the window and the menu, once the unit is confirmed.
-
-Filippo reads the battery as something he understands, such as Good or Replace soon, instead of a raw number like 4749 that says nothing about how much is left.
-
-No acceptance criteria yet.
 
 </details>
 
