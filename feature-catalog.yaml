@@ -468,7 +468,7 @@
 # plan/background-app passed his look and the line came back.
 - id: title-bar-line
   title: No line across the window's title bar
-  status: building
+  status: shipped
   type: bug
   layer: product
   value: Filippo sees a clean title bar on the Protect window. Today a thin dark line
@@ -479,6 +479,8 @@
       closed and opened again from the menu bar.
     - The refresh button stays in the same place in every state, disabled on the
       sign-in screen.
-  modules: []
+  modules:
+    - Sources/ProtectSettings/ContentView.swift
+    - Sources/ProtectSettings/App.swift
   refs:
     - docs/superpowers/plans/2026-12-13-title-bar-line.md
