@@ -406,15 +406,23 @@
 # iOS and Windows. The Mac app stays. Scoping and the choice of approach are in the spec.
 - id: android-sign-in-spike
   title: Can Protect sign in on an Android phone?
-  status: idea
+  status: building
   type: spike
   layer: product
   value: Before building an Android app, Filippo knows whether Google's sign-in and the
     token swap work from an app on his phone, so no work is spent on a dead end.
-  acceptanceCriteria: []
+  acceptanceCriteria:
+    - A findings document gives a go, go with conditions, or no-go, backed by probe runs
+      anyone can open.
+    - It says whether Google's Android sign-in endpoint answers an Android app over TLS
+      without ALPN, and which transport does it.
+    - It says whether Google's sign-in page loads in an Android WebView and whether its
+      cookies can be read back.
+    - It names what is still unproven until Filippo signs in on his own phone.
   modules: []
   refs:
     - docs/superpowers/specs/2026-12-13-more-platforms.md
+    - docs/superpowers/plans/2026-12-13-android-sign-in-spike.md
 - id: shared-kotlin-core
   title: A shared core for the phone and later platforms
   status: idea

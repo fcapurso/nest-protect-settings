@@ -4,12 +4,13 @@
 
 9 open, 13 shipped. Nothing is ready.
 
-1 of 47 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 46 are gaps.
+1 of 51 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 50 are gaps.
 
 ## In flight
 
 - Reminder before the alarm's replace-by date (`replace-by-reminder`)
 - A battery level that makes sense (`clear-battery-level`)
+- Can Protect sign in on an Android phone? (`android-sign-in-spike`)
 - No line across the window's title bar (`title-bar-line`)
 
 ## A — Do now
@@ -37,6 +38,28 @@ Refs: `docs/superpowers/plans/2026-12-13-title-bar-line.md`
 ## B — Do next
 
 Worth doing, no deadline.
+
+<details>
+<summary><b>Can Protect sign in on an Android phone?</b> · <code>android-sign-in-spike</code> · building · product · 4/2</summary>
+
+Do first of the Android work. Its answer is a go or no-go for the rest.
+
+Value 4: Everything Android depends on this answer. Effort 2: An Android WebView, the token swap and TLS without ALPN on a real phone.
+
+Bundle: android.
+
+Before building an Android app, Filippo knows whether Google's sign-in and the token swap work from an app on his phone, so no work is spent on a dead end.
+
+| # | Acceptance criterion | Covered by |
+|---|---|---|
+| 1 | A findings document gives a go, go with conditions, or no-go, backed by probe runs anyone can open. | gap |
+| 2 | It says whether Google's Android sign-in endpoint answers an Android app over TLS without ALPN, and which transport does it. | gap |
+| 3 | It says whether Google's sign-in page loads in an Android WebView and whether its cookies can be read back. | gap |
+| 4 | It names what is still unproven until Filippo signs in on his own phone. | gap |
+
+Refs: `docs/superpowers/specs/2026-12-13-more-platforms.md`, `docs/superpowers/plans/2026-12-13-android-sign-in-spike.md`
+
+</details>
 
 <details>
 <summary><b>A battery level that makes sense</b> · <code>clear-battery-level</code> · building · product · 2/1</summary>
@@ -73,23 +96,6 @@ Filippo is reminded in good time to buy a new alarm before the old one reaches t
 | 3 | The rules are unit tests in the core, with made-up dates. | gap |
 
 Refs: `docs/project-brief.md`, `docs/superpowers/plans/2026-12-13-replace-by-reminder.md`
-
-</details>
-
-<details>
-<summary><b>Can Protect sign in on an Android phone?</b> · <code>android-sign-in-spike</code> · idea · product · 4/2</summary>
-
-Do first of the Android work. Its answer is a go or no-go for the rest.
-
-Value 4: Everything Android depends on this answer. Effort 2: An Android WebView, the token swap and TLS without ALPN on a real phone.
-
-Bundle: android.
-
-Before building an Android app, Filippo knows whether Google's sign-in and the token swap work from an app on his phone, so no work is spent on a dead end.
-
-No acceptance criteria yet.
-
-Refs: `docs/superpowers/specs/2026-12-13-more-platforms.md`
 
 </details>
 

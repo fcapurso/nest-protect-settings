@@ -71,7 +71,7 @@ android-sign-in-spike:
   bundle: android
   verdict: "Do first of the Android work. Its answer is a go or no-go for the rest."
   seen:
-    status: idea
+    status: building
     blockers: []
 clear-battery-level:
   band: B
