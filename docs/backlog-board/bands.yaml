@@ -103,13 +103,3 @@ sign-in-tips:
   seen:
     status: idea
     blockers: []
-simple-good-looking-app:
-  band: C
-  value: 3
-  valueWhy: "Filippo wants to change a setting without reading, which is the point of the app."
-  effort: 3
-  effortWhy: "A redesign of the main window's layout, size depends on the answer below."
-  verdict: "Decide first: what should the main window look like, which controls and how much text stay? Without that it has no criteria to plan against."
-  seen:
-    status: idea
-    blockers: []

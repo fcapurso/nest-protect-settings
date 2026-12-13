@@ -212,6 +212,8 @@
     - docs/superpowers/plans/2026-12-12-release-notes-without-separator.md
 # Filippo, /scope on 2026-12-12. Google's photos and logos are not used: the device is an
 # original drawing, which keeps the repository clear of Google's copyright and trademarks.
+# Filippo agreed on 2026-12-13 that the app-looks bundle (calm palette, alarm drawing,
+# row icons) did this work, so it closes as superseded.
 - id: simple-good-looking-app
   title: A simple, good-looking app
   status: idea
@@ -221,6 +223,7 @@
     that feels familiar from the Nest app, so changing a setting needs no reading.
   acceptanceCriteria: []
   modules: []
+  supersededBy: alarm-picture-and-icons
   refs:
     - docs/project-brief.md
 - id: alarm-picture-and-icons
