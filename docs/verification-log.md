@@ -54,7 +54,7 @@ recorded through `/manual-check`. Newest first.
 |---|---|---|
 | 1 | Open Protect and look at the window's title bar, then take a screenshot | No line across the title bar, the title and the refresh button clear |
 
-- **Result:** pending
+- **Result:** pass. Filippo found the title bar clean (2026-12-13)
 
 ### 2026-12-12 — The app is called Protect (visual)
 
