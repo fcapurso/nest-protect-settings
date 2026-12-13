@@ -464,3 +464,21 @@
     - Sources/ProtectSettings/MenuBar.swift
   refs:
     - docs/superpowers/plans/2026-12-13-open-at-login.md
+# Reported by Filippo on 13 December 2026 in release 0.2.0, after a first fix on
+# plan/background-app passed his look and the line came back.
+- id: title-bar-line
+  title: No line across the window's title bar
+  status: building
+  type: bug
+  layer: product
+  value: Filippo sees a clean title bar on the Protect window. Today a thin dark line
+    runs across it, through the title and the refresh button, in some launches.
+  acceptanceCriteria:
+    - No line across the title bar while the app signs in and reads, once the alarm is
+      shown, on the sign-in screen, while a refresh runs, and after the window is
+      closed and opened again from the menu bar.
+    - The refresh button stays in the same place in every state, disabled on the
+      sign-in screen.
+  modules: []
+  refs:
+    - docs/superpowers/plans/2026-12-13-title-bar-line.md

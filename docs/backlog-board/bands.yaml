@@ -91,7 +91,7 @@ open-at-login:
   effortWhy: "One small type around SMAppService, an app delegate and one menu item."
   verdict: "Do now. Filippo wants it in release 0.2.0."
   seen:
-    status: building
+    status: shipped
     blockers: []
 replace-by-reminder:
   band: D
@@ -133,4 +133,14 @@ sign-in-tips:
   verdict: "A quick fix for the rough edges Filippo hit in his first sign-in."
   seen:
     status: idea
+    blockers: []
+title-bar-line:
+  band: A
+  value: 3
+  valueWhy: "A visible defect in every launch of the window, reported twice by Filippo."
+  effort: 1
+  effortWhy: "The toolbar moves to the view that is always shown, plus one scene modifier."
+  verdict: "Do now, first in Sprint 2. Filippo asked for a permanent fix."
+  seen:
+    status: building
     blockers: []
