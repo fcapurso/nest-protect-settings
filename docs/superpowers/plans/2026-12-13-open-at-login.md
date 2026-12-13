@@ -305,3 +305,34 @@ Task 2 step 2 says "add these two properties" and then gives one, the `@NSApplic
 ### Outstanding
 
 The manual check, which only a real login shows, is owed by the specifying session through `/manual-check`. The compile proves the code builds, not that the window stays closed at login or that `SMAppService` registers the installed bundle.
+
+## Review record
+
+### Checks re-run
+
+Run on Linux x86_64 with git and Node, and on the `macOS app` workflow (GitHub macOS runner, Apple's Swift toolchain).
+
+1. `macOS app` on the branch head after the verification entry: run 49151210674 concluded `success`. https://github.com/fcapurso/nest-protect-settings/actions/runs/49151210674
+2. `npm --prefix .tropis test`: 100 of 100 pass once this record is committed. Before it, the only failure was the review-record guard for this plan, on PR 15's own run.
+3. `git diff --stat origin/main...HEAD`: `App.swift`, `LoginItem.swift`, `MenuBar.swift`, `feature-catalog.yaml`, this plan, `docs/verification-log.md` and `docs/backlog-board/BOARD.md`, all in the File Structure table.
+4. `git grep -n "activate(ignoringOtherApps" -- Sources/ProtectSettings/App.swift` prints one line, inside `AppDelegate`.
+
+The diff of the three Swift files was read in full and matches the plan's code.
+
+### Found
+
+Public exposure: nothing. The diff holds no names, ids, serials, paths or hostnames.
+
+Nothing beyond the handover. The plan's slip in Task 2 ("two properties", one given) cost nothing.
+
+### Outstanding disposition
+
+The handover's one item, the check at a real login, was written to `docs/verification-log.md` and Filippo recorded it as pass on 13 December 2026. Nothing else is outstanding.
+
+### Learnings routed
+
+None generalise. `SMAppService.mainApp` with an ad hoc signed bundle and the login launch event worked as the plan's sources said, which Filippo's check confirms.
+
+### Merged because
+
+The build is green, the diff matches the plan, and Filippo passed all four steps at a real login.

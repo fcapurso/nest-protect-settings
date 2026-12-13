@@ -43,7 +43,7 @@ recorded through `/manual-check`. Newest first.
 | 3 | Choose Open at Login in the menu, so the tick goes, then log out and back in | Protect is not running after the login: no icon in the menu bar |
 | 4 | Open Protect from Applications, click the menu bar icon and take a screenshot | The window opens and Open at Login has no tick, so the off stayed off |
 
-- **Result:** pending
+- **Result:** pass. Filippo found all four steps as expected (2026-12-13)
 
 ### 2026-12-12 — Protect in the menu bar, with notifications (interactive)
 
