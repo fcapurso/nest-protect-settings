@@ -40,6 +40,16 @@
 # banding is a judgment and a new idea should not turn the suite red until somebody has
 # formed one.
 
+clear-battery-level:
+  band: B
+  value: 2
+  valueWhy: "The battery health line already says OK or Replace soon, so the raw number only confuses."
+  effort: 1
+  effortWhy: "One line of text in the window and the menu, once the unit is confirmed."
+  verdict: "Small and worth doing next. Shaping must check what the number means before showing it."
+  seen:
+    status: idea
+    blockers: []
 menu-bar-status:
   band: B
   value: 4
@@ -101,7 +111,7 @@ self-test-false-failures:
   effortWhy: "A list of known parts in one property, and two tests."
   verdict: "Do now, before the menu bar app merges, or it notifies about a fault that is not there."
   seen:
-    status: building
+    status: shipped
     blockers: []
 simple-good-looking-app:
   band: C

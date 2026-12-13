@@ -353,3 +353,15 @@
     - Sources/ProtectCore/Records.swift
   refs:
     - docs/superpowers/plans/2026-12-13-self-test-false-failures.md
+# Filippo agreed on 2026-12-13. battery_level reads 4749 on his alarm, which looks like
+# millivolts rather than a percentage. Shaping must confirm the unit before choosing words.
+- id: clear-battery-level
+  title: A battery level that makes sense
+  status: idea
+  type: improvement
+  layer: product
+  value: Filippo reads the battery as something he understands, such as Good or Replace
+    soon, instead of a raw number like 4749 that says nothing about how much is left.
+  acceptanceCriteria: []
+  modules: []
+  refs: []
