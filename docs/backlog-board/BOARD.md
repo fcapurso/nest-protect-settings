@@ -4,10 +4,11 @@
 
 9 open, 13 shipped. Nothing is ready.
 
-1 of 44 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 43 are gaps.
+1 of 47 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 46 are gaps.
 
 ## In flight
 
+- Reminder before the alarm's replace-by date (`replace-by-reminder`)
 - A battery level that makes sense (`clear-battery-level`)
 - No line across the window's title bar (`title-bar-line`)
 
@@ -53,6 +54,25 @@ Filippo reads the battery as something he understands, such as Good or Replace s
 | 3 | No raw battery number is shown. | gap |
 
 Refs: `docs/superpowers/plans/2026-12-13-clear-battery-level.md`
+
+</details>
+
+<details>
+<summary><b>Reminder before the alarm's replace-by date</b> · <code>replace-by-reminder</code> · building · product · 2/1</summary>
+
+Notifications shipped in 0.2.0, so it now costs almost nothing. In Sprint 2.
+
+Value 2: The replace-by date is years away and the alarm itself warns near its end of life. Effort 1: One more check now that notifications exist.
+
+Filippo is reminded in good time to buy a new alarm before the old one reaches the end of its life.
+
+| # | Acceptance criterion | Covered by |
+|---|---|---|
+| 1 | Protect sends a notification once the replace-by date is 90 days away or less, another once it is 30 days away or less, and another once it has passed. | gap |
+| 2 | Each of those notifications is sent once, also across restarts of the app. | gap |
+| 3 | The rules are unit tests in the core, with made-up dates. | gap |
+
+Refs: `docs/project-brief.md`, `docs/superpowers/plans/2026-12-13-replace-by-reminder.md`
 
 </details>
 
@@ -164,20 +184,7 @@ Nothing in this band.
 
 Nothing to do until something happens.
 
-<details>
-<summary><b>Reminder before the alarm's replace-by date</b> · <code>replace-by-reminder</code> · idea · product · 2/1</summary>
-
-Leave it until the replace-by date is within a year, or until notifications ship and it costs almost nothing.
-
-Value 2: The replace-by date is years away and the alarm itself warns near its end of life. Effort 1: One more check once notifications exist.
-
-Filippo is reminded in good time to buy a new alarm before the old one reaches the end of its life.
-
-No acceptance criteria yet.
-
-Refs: `docs/project-brief.md`
-
-</details>
+Nothing in this band.
 
 ## Closed
 

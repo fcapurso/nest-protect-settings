@@ -335,15 +335,20 @@
     - menu-bar-status
 - id: replace-by-reminder
   title: Reminder before the alarm's replace-by date
-  status: idea
+  status: building
   type: feature
   layer: product
   value: Filippo is reminded in good time to buy a new alarm before the old one reaches
     the end of its life.
-  acceptanceCriteria: []
+  acceptanceCriteria:
+    - Protect sends a notification once the replace-by date is 90 days away or less,
+      another once it is 30 days away or less, and another once it has passed.
+    - Each of those notifications is sent once, also across restarts of the app.
+    - The rules are unit tests in the core, with made-up dates.
   modules: []
   refs:
     - docs/project-brief.md
+    - docs/superpowers/plans/2026-12-13-replace-by-reminder.md
   after:
     - problem-notifications
 # Restoring writes settings, so it goes through SettingChange like any other write and
