@@ -55,7 +55,7 @@ to change code in an area and have not seen its rule, read it.
 
 ```bash
 swift test                    # core tests, macOS or Linux, no network
-scripts/build-app.sh          # macOS only, writes build/Settings for Nest Protect.app
+scripts/build-app.sh          # macOS only, writes build/Protect.app
 scripts/make-dmg.sh           # macOS only, after build-app.sh, writes the release disk image
 /release                      # drafts the notes, then prints the promote trigger. Never run the trigger yourself
 npm --prefix .tropis test     # framework checks

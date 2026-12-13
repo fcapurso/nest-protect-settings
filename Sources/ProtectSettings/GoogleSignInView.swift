@@ -70,7 +70,11 @@ struct SignInView: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(model.busy || !email.contains("@"))
             } header: {
-                Text("Sign in")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Sign in")
+                    Text("Settings for Nest Protect, not affiliated with Google.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     if let message = model.message {

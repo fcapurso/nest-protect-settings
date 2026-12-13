@@ -484,7 +484,7 @@ read as *Pull requests* says, or the pushed commit — and
 after `<commit>` waits for the next release. Stop.
 
 <!-- project-owned: begin published — what this project's promote pipeline publishes besides the notes. -->
-- Published: the GitHub release for the tag, with the notes, the app as a disk image (Settings-for-Nest-Protect-<version>.dmg) and its SHA-256. The disk image is built by the promote pipeline from the tagged commit, never on a developer's Mac.
+- Published: the GitHub release for the tag, with the notes, the app as a disk image (Protect-<version>.dmg) and its SHA-256. The disk image is built by the promote pipeline from the tagged commit, never on a developer's Mac.
 <!-- project-owned: end -->
 
 Both steps are the developer's to start: an agent must not run a trigger. The promote

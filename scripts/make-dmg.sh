@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Packs build/Settings for Nest Protect.app into a disk image with a link to
+# Packs build/Protect.app into a disk image with a link to
 # /Applications, so it installs by drag and drop. Run scripts/build-app.sh first.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-APP_NAME="Settings for Nest Protect"
+APP_NAME="Protect"
 VERSION="${VERSION:-$(tr -d '[:space:]' < VERSION)}"
 APP="build/$APP_NAME.app"
-DMG="build/Settings-for-Nest-Protect-$VERSION.dmg"
+DMG="build/Protect-$VERSION.dmg"
 
 if [ ! -d "$APP" ]; then
   echo "$APP is missing. Run scripts/build-app.sh first." >&2
