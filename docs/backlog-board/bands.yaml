@@ -103,16 +103,6 @@ sign-in-tips:
   seen:
     status: idea
     blockers: []
-self-test-false-failures:
-  band: A
-  value: 4
-  valueWhy: "A false warning on every read would make the menu bar and notifications useless."
-  effort: 1
-  effortWhy: "A list of known parts in one property, and two tests."
-  verdict: "Do now, before the menu bar app merges, or it notifies about a fault that is not there."
-  seen:
-    status: shipped
-    blockers: []
 simple-good-looking-app:
   band: C
   value: 3
