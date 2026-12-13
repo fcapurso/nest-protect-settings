@@ -79,3 +79,42 @@ public struct NoticeTracker: Sendable {
         }
     }
 }
+
+/// How close the alarm is to its replace-by date. The raw values are stored, so they
+/// never change.
+public enum ReplaceStage: Int, Comparable, Sendable {
+    case notYet = 0, within90Days = 1, within30Days = 2, due = 3
+
+    public static func < (a: ReplaceStage, b: ReplaceStage) -> Bool { a.rawValue < b.rawValue }
+
+    public init(replaceBy: Date, now: Date) {
+        let days = replaceBy.timeIntervalSince(now) / 86_400
+        if days <= 0 {
+            self = .due
+        } else if days <= 30 {
+            self = .within30Days
+        } else if days <= 90 {
+            self = .within90Days
+        } else {
+            self = .notYet
+        }
+    }
+
+    /// The notice for reaching this stage after `last`, or nil when there is nothing
+    /// new to say. A stage is told once: going back, for a new alarm with a later date,
+    /// says nothing.
+    public func notice(after last: ReplaceStage, replaceBy: Date) -> Notice? {
+        guard self > last else { return nil }
+        let day = replaceBy.formatted(date: .long, time: .omitted)
+        switch self {
+        case .notYet:
+            return nil
+        case .within90Days:
+            return Notice(title: "Replace your Protect soon", body: "Its replace-by date is \(day), less than three months away.")
+        case .within30Days:
+            return Notice(title: "Replace your Protect this month", body: "Its replace-by date is \(day), less than 30 days away.")
+        case .due:
+            return Notice(title: "Your Protect is due for replacement", body: "Its replace-by date was \(day). Replace it with a new alarm.")
+        }
+    }
+}

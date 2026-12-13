@@ -41,6 +41,8 @@ final class AppModel: ObservableObject {
     private let client = ProtectClient(authTransport: PlainTLSTransport())
     private var tracker = NoticeTracker()
     private let notifier = Notifier()
+    /// The replace-by stage already told, kept across launches so a restart repeats nothing.
+    private static let replaceStageKey = "replaceStageNotified"
     private var schedule: Task<Void, Never>?
 
     init() {
@@ -150,6 +152,7 @@ final class AppModel: ObservableObject {
             lastRead = Date()
             if let alarm {
                 notify(.read(AlarmHealth(alarm: alarm), reasons: AlarmHealth.reasons(for: alarm)))
+                remindToReplace(alarm)
             }
         } catch {
             phase = .failed(error.localizedDescription)
@@ -159,6 +162,17 @@ final class AppModel: ObservableObject {
 
     private func notify(_ outcome: ReadOutcome) {
         if let notice = tracker.record(outcome) { notifier.deliver(notice) }
+    }
+
+    private func remindToReplace(_ alarm: SmokeAlarm) {
+        guard let replaceBy = alarm.replaceBy else { return }
+        let defaults = UserDefaults.standard
+        let last = ReplaceStage(rawValue: defaults.integer(forKey: Self.replaceStageKey)) ?? .notYet
+        let stage = ReplaceStage(replaceBy: replaceBy, now: Date())
+        if let notice = stage.notice(after: last, replaceBy: replaceBy) {
+            notifier.deliver(notice)
+        }
+        if stage != last { defaults.set(stage.rawValue, forKey: Self.replaceStageKey) }
     }
 
     func apply(_ change: SettingChange) async {
