@@ -82,13 +82,21 @@ public struct SmokeAlarm: Equatable, Sendable, Identifiable {
     public var lastAudioTest: Date? { date("last_audio_self_test_end_utc_secs") }
     public var structureID: String? { string("structure_id") }
 
-    /// Self test results, by part, from the component_<part>_test_passed fields.
+    /// The parts whose `component_<part>_test_passed` field is a real self test result.
+    /// Others are left out: `heat` reads false on healthy alarms, and `us` is the
+    /// first-generation ultrasonic sensor, which the second generation does not have.
+    public static let selfTestParts: Set<String> = [
+        "smoke", "co", "speaker", "buzzer", "led", "pir", "hum", "wifi",
+    ]
+
+    /// Self test results of the parts in `selfTestParts`, sorted by part.
     public var selfTests: [(part: String, passed: Bool)] {
         record.value.compactMap { key, value -> (String, Bool)? in
             guard key.hasPrefix("component_"), key.hasSuffix("_test_passed"),
                   let passed = value.boolValue else { return nil }
-            let part = key.dropFirst("component_".count).dropLast("_test_passed".count)
-            return (String(part), passed)
+            let part = String(key.dropFirst("component_".count).dropLast("_test_passed".count))
+            guard Self.selfTestParts.contains(part) else { return nil }
+            return (part, passed)
         }
         .sorted { $0.0 < $1.0 }
         .map { (part: $0.0, passed: $0.1) }
