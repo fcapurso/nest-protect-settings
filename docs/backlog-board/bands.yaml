@@ -84,14 +84,14 @@ clear-battery-level:
     status: building
     blockers: []
 replace-by-reminder:
-  band: D
+  band: B
   value: 2
   valueWhy: "The replace-by date is years away and the alarm itself warns near its end of life."
   effort: 1
-  effortWhy: "One more check once notifications exist."
-  verdict: "Leave it until the replace-by date is within a year, or until notifications ship and it costs almost nothing."
+  effortWhy: "One more check now that notifications exist."
+  verdict: "Notifications shipped in 0.2.0, so it now costs almost nothing. In Sprint 2."
   seen:
-    status: idea
+    status: building
     blockers: []
 settings-snapshots:
   band: B
