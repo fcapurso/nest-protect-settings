@@ -406,7 +406,7 @@
 # iOS and Windows. The Mac app stays. Scoping and the choice of approach are in the spec.
 - id: android-sign-in-spike
   title: Can Protect sign in on an Android phone?
-  status: building
+  status: shipped
   type: spike
   layer: product
   value: Before building an Android app, Filippo knows whether Google's sign-in and the
