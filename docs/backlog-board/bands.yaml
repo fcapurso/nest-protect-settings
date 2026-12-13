@@ -83,27 +83,15 @@ clear-battery-level:
   seen:
     status: idea
     blockers: []
-menu-bar-status:
-  band: B
+open-at-login:
+  band: A
   value: 4
-  valueWhy: "Seeing the alarm's state without opening a window is the main daily use once settings are set."
-  effort: 3
-  effortWhy: "The app becomes a menu bar app that keeps running and reads on a schedule."
-  bundle: background-app
-  verdict: "Do next. Shaping must decide how often it reads, since every read signs in to Google."
+  valueWhy: "Without it the menu bar watch and its notifications stop at every restart until Filippo opens the app."
+  effort: 2
+  effortWhy: "One small type around SMAppService, an app delegate and one menu item."
+  verdict: "Do now. Filippo wants it in release 0.2.0."
   seen:
-    status: idea
-    blockers: []
-problem-notifications:
-  band: B
-  value: 4
-  valueWhy: "A low battery, a failed self test or a dead API is what Filippo most needs to hear about."
-  effort: 3
-  effortWhy: "Notification permission, change detection between reads, and the API failure case."
-  bundle: background-app
-  verdict: "Do next, after the menu bar app, which gives it a process that keeps running."
-  seen:
-    status: idea
+    status: building
     blockers: []
 replace-by-reminder:
   band: D
@@ -111,7 +99,6 @@ replace-by-reminder:
   valueWhy: "The replace-by date is years away and the alarm itself warns near its end of life."
   effort: 1
   effortWhy: "One more check once notifications exist."
-  bundle: background-app
   verdict: "Leave it until the replace-by date is within a year, or until notifications ship and it costs almost nothing."
   seen:
     status: idea
