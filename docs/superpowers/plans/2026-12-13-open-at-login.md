@@ -286,11 +286,13 @@ Tasks 1 to 3 done with the code as given. Task 4 done: the `macOS app` workflow 
 Run on the commit that carries this report, git on Linux x86_64 and Node for the framework tests. The compile ran on GitHub's macOS runner with swift-driver 1.120.5.
 
 1. `macOS app` run on the pushed Swift code (commit `eaab858`, before this report): https://github.com/fcapurso/nest-protect-settings/actions/runs/49150914347, job `build` concluded `success`. Only docs files changed after that commit.
-2. and 3. and 4.: see the output pasted at the end of this section.
+2. `npm --prefix .tropis test`: `Test Suites: 15 passed, 15 total`, `Tests: 100 passed, 100 total`. The review-record guard does not fail.
+3. `git diff --stat origin/main...HEAD`: App.swift, LoginItem.swift, MenuBar.swift, feature-catalog.yaml, this plan, and `docs/backlog-board/BOARD.md` (rebuilt by the board hook), 6 files changed.
+4. `git grep -n "activate(ignoringOtherApps" -- Sources/ProtectSettings/App.swift`: `Sources/ProtectSettings/App.swift:63:            NSApplication.shared.activate(ignoringOtherApps: true)`, inside `AppDelegate`.
 
 ### Scope
 
-Files changed: `Sources/ProtectSettings/LoginItem.swift`, `Sources/ProtectSettings/App.swift`, `Sources/ProtectSettings/MenuBar.swift`, `feature-catalog.yaml`, this plan. All are in the File Structure table. Worktree used: `/home/claude/nps-login`.
+Files changed: `docs/backlog-board/BOARD.md` (rebuilt by the hook), `Sources/ProtectSettings/LoginItem.swift`, `Sources/ProtectSettings/App.swift`, `Sources/ProtectSettings/MenuBar.swift`, `feature-catalog.yaml`, this plan. All are in the File Structure table. Worktree used: `/home/claude/nps-login`.
 
 ### Judgment calls
 
