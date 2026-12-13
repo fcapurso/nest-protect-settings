@@ -442,3 +442,15 @@
     - docs/superpowers/specs/2026-12-13-more-platforms.md
   after:
     - android-app
+# Asked by Filippo on 13 December 2026, right after the menu bar check, for release 0.2.0.
+- id: open-at-login
+  title: Protect starts by itself at login
+  status: idea
+  type: feature
+  layer: product
+  value: Once installed, Protect starts in the background each time Filippo logs in, so
+    the menu bar watch and its notifications work without him remembering to open the
+    app, and he can turn that off if he does not want it.
+  acceptanceCriteria: []
+  modules: []
+  refs: []
