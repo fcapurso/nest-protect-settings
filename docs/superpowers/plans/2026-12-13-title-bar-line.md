@@ -194,3 +194,33 @@ Nothing found. The compile cannot show whether the line is gone, which the plan 
 
 - The manual check on Filippo's Mac across every phase (sign-in, loading, failed, ready, refresh, window reopened from the menu bar).
 - Review record and merge, by the specifying session.
+
+## Review record
+
+Reviewed by the specifying session of the Sprint 2 thread on 14 December 2026, after Filippo's combined Sprint 2 check.
+
+### Checks re-run
+
+Not re-run by hand. The host runs the pipeline and the `macOS app` workflow again on this branch, brought up to date with `main`, before the merge, and the required `pipeline / gate` must pass. The branch was also built and tested together with the rest of Sprint 2 on `check/sprint-2`: `macOS app` run 49252636849 and `Android app` run 49252641055, both success, on GitHub runners (macos-15, ubuntu-26.04).
+
+### Found
+
+Public exposure: the diff was read for names, home paths and hostnames. The handover names the container worktree by its absolute path, which is a container path and holds nothing personal. Nothing else.
+
+Filippo's combined check, steps 1 to 3, passed: no line in any state and refresh in the same place. He also found that the Mac app has no Forget Google sign-in he could find. The plan's step and the handover assumed the app menu item exists, so it is filed as its own fix, not as a defect of this item, whose two criteria passed.
+
+### Outstanding disposition
+
+- The missing Forget Google sign-in on the Mac: filed as a backlog fix after this merge.
+
+### Learnings routed
+
+Nothing generalises beyond this plan.
+
+### Merged because
+
+Its checks are green and Filippo passed the combined Sprint 2 check on 14 December 2026 (`docs/verification-log.md`, entry "Sprint 2 combined check, Mac and Android").
+
+### Tests changed
+
+None. The plan marks no existing test.
