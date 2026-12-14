@@ -49,8 +49,8 @@ recorded through `/manual-check`. Newest first.
 | 9 | Set Brightness back from either app, then press the alarm's button for a Sound Check | The check passes |
 | 10 | Close Protect on the phone and open it again | The alarm loads without signing in |
 
-- **Result:** pending
-- **Notes:** one check for the whole of Sprint 2, as Filippo asked on 13 December 2026. The replace-by reminder has no step: its date is years away, and its rules are unit tests
+- **Result:** pass
+- **Notes:** observed by Filippo on 2026-12-14, who reported "The rest is all pass" in the project thread. One check for the whole of Sprint 2, as he asked on 13 December 2026. The replace-by reminder has no step: its date is years away, and its rules are unit tests. Beside the steps he reported five things to improve, each filed as its own backlog item: sign-in shows as a new Android device in his Google security settings, no Forget Google sign-in found on the Mac, no alarm drawing on the phone, no mark for a change the alarm has not picked up yet, and no way to start the alarm's tests
 - **Closes:** `title-bar-line` — both criteria (steps 1 to 3) · `clear-battery-level` — all three criteria (steps 4, 6) · `android-app` — "Filippo signs in on his phone with Google's own page, and the lasting token is kept only under the Android Keystore." (steps 5, 10) · `android-app` — "The app shows the alarm's status as the Mac app does, in Android's own look." (step 6) · `android-app` — "Each of the seven settings is sent only after a confirmation, through the Kotlin core, with the same MERGE body as the Mac app." (steps 7, 8, with the emulator test for the other six)
 
 ### 2026-12-13 — No line across the title bar, in every state (visual)

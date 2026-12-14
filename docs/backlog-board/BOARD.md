@@ -4,7 +4,7 @@
 
 3 open, 19 shipped. Nothing is ready.
 
-1 of 59 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 58 are gaps.
+4 of 59 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 55 are gaps.
 
 ## In flight
 
@@ -266,9 +266,9 @@ Nothing in this band.
 
 | # | Acceptance criterion | Covered by |
 |---|---|---|
-| 1 | Filippo signs in on his phone with Google's own page, and the lasting token is kept only under the Android Keystore. | gap |
-| 2 | The app shows the alarm's status as the Mac app does, in Android's own look. | gap |
-| 3 | Each of the seven settings is sent only after a confirmation, through the Kotlin core, with the same MERGE body as the Mac app. | gap |
+| 1 | Filippo signs in on his phone with Google's own page, and the lasting token is kept only under the Android Keystore. | by hand |
+| 2 | The app shows the alarm's status as the Mac app does, in Android's own look. | by hand |
+| 3 | Each of the seven settings is sent only after a confirmation, through the Kotlin core, with the same MERGE body as the Mac app. | by hand |
 | 4 | CI builds the app, runs its unit and emulator tests and keeps the APK for a week. | gap |
 
 </details>
