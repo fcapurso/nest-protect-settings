@@ -522,3 +522,61 @@
     - Sources/ProtectSettings/App.swift
   refs:
     - docs/superpowers/plans/2026-12-13-title-bar-line.md
+# Reported by Filippo on 14 December 2026, in the combined Sprint 2 check.
+- id: sign-in-device-explained
+  title: Say why sign-in adds an Android device to the Google account
+  status: idea
+  type: improvement
+  layer: product
+  value: Filippo understands why his Google security settings list a new Android device
+    with Nest access after signing in to Protect, instead of wondering whether a real
+    device was registered.
+  acceptanceCriteria: []
+  modules: []
+  refs: []
+# Reported by Filippo on 14 December 2026: he found no Forget Google sign-in on the Mac,
+# while the phone has one in its menu.
+- id: mac-forget-sign-in-findable
+  title: Forget Google sign-in is easy to find on the Mac
+  status: idea
+  type: bug
+  layer: product
+  value: Filippo can sign out of Protect on the Mac without hunting for the option, as
+    he can on the phone.
+  acceptanceCriteria: []
+  modules: []
+  refs: []
+# Reported by Filippo on 14 December 2026.
+- id: android-alarm-drawing
+  title: The phone shows the alarm's drawing with its status
+  status: idea
+  type: improvement
+  layer: product
+  value: On the phone, the status is seen at a glance from the drawing of the alarm at
+    the top, as on the Mac.
+  acceptanceCriteria: []
+  modules: []
+  refs: []
+# Reported by Filippo on 14 December 2026: the Nest app shows a clock beside a setting
+# the alarm has not picked up yet.
+- id: pending-change-mark
+  title: Mark a setting the alarm has not picked up yet
+  status: idea
+  type: feature
+  layer: product
+  value: Filippo sees which changes are still waiting for the alarm to check in, as the
+    Nest app showed with a clock, so he knows when a change has taken effect.
+  acceptanceCriteria: []
+  modules: []
+  refs: []
+# Reported by Filippo on 14 December 2026: the Nest app could start the alarm's tests.
+- id: start-alarm-test
+  title: Start the alarm's tests from the app
+  status: idea
+  type: feature
+  layer: product
+  value: Filippo can start the alarm's sound and self tests from the Mac or the phone, as
+    the Nest app allowed, without pressing the button on the ceiling.
+  acceptanceCriteria: []
+  modules: []
+  refs: []
