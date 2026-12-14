@@ -16,6 +16,9 @@ kotlin {
         }
         testRuns["test"].executionTask.configure {
             useJUnitPlatform()
+            // The shared test files live outside this project. Without this, Gradle calls
+            // the tests up to date when only a test file changed.
+            inputs.dir("../../fixtures/core").withPropertyName("sharedFixtures")
             // The log shows each test and a total, so a run proves how many tests it ran.
             testLogging {
                 events("passed", "skipped", "failed")
