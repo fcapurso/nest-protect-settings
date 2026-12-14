@@ -1,0 +1,110 @@
+# Builds the Android app, runs its unit and emulator tests and keeps the debug APK. The
+# pipeline runs on Linux without the Android SDK, and the Android build needs
+# dl.google.com, which cloud sessions cannot reach, so this is the only build of android/.
+name: Android app
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: ['android/**', 'kotlin/**', 'fixtures/**', 'VERSION', '.github/workflows/android-app.yml']
+  push:
+    branches: [main]
+    paths: ['android/**', 'kotlin/**', 'fixtures/**', 'VERSION', '.github/workflows/android-app.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: android-app-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      # ubuntu-latest puts JDK 25 first, which Gradle 8.14 cannot run on.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests, lint and the debug APK
+        run: kotlin/gradlew -p android --no-daemon testDebugUnitTest lintDebug assembleDebug
+
+      - name: Lint report
+        if: ${{ failure() }}
+        run: cat android/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt || true
+
+      - name: Unit test count
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          total = failed = skipped = 0
+          for path in glob.glob('android/app/build/test-results/testDebugUnitTest/*.xml'):
+              root = ET.parse(path).getroot()
+              total += int(root.get('tests')); failed += int(root.get('failures')) + int(root.get('errors')); skipped += int(root.get('skipped'))
+          print(f'Android unit tests: {total} run, {failed} failed, {skipped} skipped')
+          assert total > 0 and failed == 0
+          PY
+
+      - name: The APK asks for the internet and nothing else
+        run: |
+          apk=$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1)
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          "$aapt2" dump permissions "$apk"
+          # AndroidX adds one permission named after the app, for receivers it registers itself.
+          found=$("$aapt2" dump permissions "$apk" | sed -n "s/^uses-permission: name='\(.*\)'.*/\1/p" | grep -v '\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION$' | sort)
+          echo "Permissions asked for: $found"
+          test "$found" = "android.permission.INTERNET"
+          ls -l "$apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulator test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: kotlin/gradlew -p android --no-daemon connectedDebugAndroidTest
+
+      - name: Emulator test count
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          total = failed = 0
+          for path in glob.glob('android/app/build/outputs/androidTest-results/connected/**/*.xml', recursive=True):
+              root = ET.parse(path).getroot()
+              for suite in ([root] if root.tag == 'testsuite' else root.iter('testsuite')):
+                  total += int(suite.get('tests')); failed += int(suite.get('failures')) + int(suite.get('errors'))
+          print(f'Android emulator tests: {total} run, {failed} failed')
+          assert total > 0 and failed == 0
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: android-reports
+          path: |
+            android/app/build/reports
+            android/app/build/outputs/androidTest-results
+            android/app/build/test-results
+          retention-days: 7
+          if-no-files-found: ignore
