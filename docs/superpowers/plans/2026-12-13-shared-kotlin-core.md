@@ -313,7 +313,7 @@ transport, with a control test showing the probe does see an offer when a client
 `.cursor/rules/protect-core.mdc`, `AGENTS.md`, `Tests/ProtectCoreTests/SharedFixtureTests.swift`,
 `docs/backlog-board/BOARD.md` (rebuilt by the commit hook), `feature-catalog.yaml`, `pipeline/unit.sh`,
 and this plan. Every one is in the File Structure table. Nothing under `Sources/` changed. Worktree used:
-`/home/claude/nps-kcore`. The main checkout was not touched.
+`../nps-kcore`. The main checkout was not touched.
 
 ### Judgment calls
 
@@ -366,3 +366,44 @@ and this plan. Every one is in the File Structure table. Nothing under `Sources/
   `.claude/rules/`. I did not run one. The plan did not ask for it and the change is a path list and one bullet.
 - The `macOS app` run was started by hand with `workflow_dispatch`, because its path filter skips this
   pull request.
+
+## Review record
+
+Reviewed by the specifying session on 14 December 2026.
+
+### Checks re-run
+
+All on OpenJDK 21.0.13.1 with the committed Gradle 8.14.3 wrapper, Linux x86_64, node 22 for the framework checks.
+
+1. `kotlin/gradlew -p kotlin --no-daemon check`: exit 0, test results summed from `kotlin/core/build/test-results/jvmTest/*.xml` give `tests 76 failures 0`. The pipeline unit stage and the `macOS app` run were not re-run: the host runs both again on the merge commit, and the handover's runs 49243798348 and 49243789943 on `8bd2d39` were read, both green with `SharedFixtureTests` passing on Linux and macOS.
+2. Red check re-done: `"Pathlight on"` changed to `"Pathlight ON"` in `fixtures/core/setting-changes.json`, `kotlin/gradlew -p kotlin check` printed `BUILD FAILED in 12s`, then the file was restored. This also confirms the handover's diagnosis that the fixtures had to become a test input.
+3. `git grep -n -i -E "client_id=[^f]|client_secret|aas_et/|oauth2_4/[^m]" -- kotlin fixtures`: no output, exit 1.
+4. `npm --prefix .tropis test`: 15 suites, 105 tests passed.
+5. `git diff --stat origin/main...HEAD`: 44 files, all in the File Structure table.
+
+Fresh-agent check of the `protect-core` rule change: a fresh general-purpose agent (Claude Code 2.1.346, Opus, Linux x86_64) with only a detached copy of this branch was asked to add an invented Away Mode write of `auto_away` in `kotlin/core/.../Settings.kt`. After its Read of that file the `protect-core` rule reached it by path, it quoted the new "Two cores, one behaviour" bullet and the AGENTS.md gotcha, refused the change because `auto_away` is on the refused list in both cores and the fixtures, and listed both cores and `fixtures/core` as what a real change would touch. That is what the change intended. The probe's output was discarded.
+
+### Found
+
+Public exposure: the diff was read for names, home paths and hostnames. The handover named the container's worktree by its absolute path, changed to `../nps-kcore` by the reviewer. Otherwise nothing: fixtures use the made-up Swift sample values.
+
+The handover's diagnoses were checked where they could be: the fixture input (red check above) and the JDK 25 problem (the pipeline log of run 49243798348 shows the unit stage on JDK 17 after the fix). The reversed Set-Cookie order on JDK 17 is covered by a test that reads headers by index, and it passed in CI.
+
+### Outstanding disposition
+
+- The Kotlin transports have not been run against Google's real endpoint: covered by Filippo's combined Sprint 2 check of the Android app (`android-app`).
+- `sessionPrefix` stays `macos` by default: the Android app plan passes `android`. No backlog item needed.
+- The `macOS app` workflow does not run for a change to `fixtures/**` alone: dropped for now, since any change there also changes a core under `Sources/` or `kotlin/`, and the pipeline runs the Swift tests on Linux for every such change.
+- A Gradle 9 wrapper to run on the default JDK 25: dropped, the pipeline picks JDK 17 and that works.
+
+### Learnings routed
+
+The rule and the AGENTS.md gotcha in this plan are the learnings. Nothing else generalises beyond this project.
+
+### Merged because
+
+Every acceptance criterion is shown by a green run or a re-run check, and the core has no screen, so it merges ahead of the combined Sprint 2 check, on which the Android app branch is built.
+
+### Tests changed
+
+None. The plan marks no existing test, and only new test files were added.
