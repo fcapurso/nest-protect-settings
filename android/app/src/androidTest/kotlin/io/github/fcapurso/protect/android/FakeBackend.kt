@@ -29,6 +29,10 @@ class FakeBackend : HttpTransport {
         requests.add(request)
         val url = request.url
         return when {
+            // A master credential first asks Google's Android endpoint for an access token.
+            url.contains("android.clients.google.com/auth") ->
+                if (request.bodyText.contains("ac2dm")) HttpReply(200, "Token=made-up-master\n", "text/plain")
+                else HttpReply(200, "Auth=made-up-access\n", "text/plain")
             url.contains("iframerpc") -> HttpReply(200, mergeBody["answers"]!!["iframerpc"]!!.toJson())
             url.contains("issue_jwt") -> HttpReply(200, mergeBody["answers"]!!["issue_jwt"]!!.toJson())
             url.endsWith("/session") -> HttpReply(200, mergeBody["answers"]!!["session"]!!.toJson())
