@@ -402,7 +402,7 @@ The rule and the AGENTS.md gotcha in this plan are the learnings. Nothing else g
 
 ### Merged because
 
-Every acceptance criterion is shown by a green run or a re-run check, and the core has no screen, so it merges ahead of the combined Sprint 2 check, on which the Android app branch is built.
+Every acceptance criterion is shown by a green run or a re-run check. It merges with the rest of Sprint 2 after Filippo's combined check, as he asked, and first of all, since the Android app branch is built on it.
 
 ### Tests changed
 
