@@ -31,6 +31,28 @@ recorded through `/manual-check`. Newest first.
 
 ## Entries
 
+### 2026-12-14 — Sprint 2 combined check, Mac and Android (interactive)
+
+- **Change:** `check/sprint-2` at `08a1151`, which merges `plan/title-bar-line`, `plan/clear-battery-level`, `plan/replace-by-reminder` and `plan/android-app` (on `plan/shared-kotlin-core`). The disk image of its `macOS app` run on Filippo's M1 Mac, the APK of its `Android app` run on his Nothing Phone 2
+- **Pre-conditions:** Filippo at home with the alarm on its base. Protect 0.2.0 quit on the Mac. On the phone, installing apps from the browser or Files allowed once
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Copy the check build of Protect over the one in Applications and open it. Screenshot while it reads, and again once the alarm shows | No line across the title bar in either screenshot, and the refresh button in the same place |
+| 2 | Click refresh and screenshot while it spins. Close the window, open it from the menu bar, screenshot | No line, refresh in the same place |
+| 3 | Choose Forget Google sign-in, screenshot the sign-in screen, then sign in again | No line, refresh greyed out in the same place, then the alarm shows |
+| 4 | Read the Battery row in the window and in the menu bar | Good or Replace soon, then an estimate such as "about 40% left", and no raw number |
+| 5 | On the phone, install the APK and open Protect. Type the Google email, tap Sign in with Google and sign in on Google's page | The page closes by itself and the alarm shows, in Android's own look |
+| 6 | Read the status card and the settings on the phone | The same values as the Mac window shows, battery worded as on the Mac |
+| 7 | On the phone, change Brightness one step and tap Send in the dialog | A dialog asks first. After Send it says it was saved and shows the new value |
+| 8 | On the Mac, click refresh | Brightness shows the value set on the phone |
+| 9 | Set Brightness back from either app, then press the alarm's button for a Sound Check | The check passes |
+| 10 | Close Protect on the phone and open it again | The alarm loads without signing in |
+
+- **Result:** pending
+- **Notes:** one check for the whole of Sprint 2, as Filippo asked on 13 December 2026. The replace-by reminder has no step: its date is years away, and its rules are unit tests
+- **Closes:** `title-bar-line` — both criteria (steps 1 to 3) · `clear-battery-level` — all three criteria (steps 4, 6) · `android-app` — "Filippo signs in on his phone with Google's own page, and the lasting token is kept only under the Android Keystore." (steps 5, 10) · `android-app` — "The app shows the alarm's status as the Mac app does, in Android's own look." (step 6) · `android-app` — "Each of the seven settings is sent only after a confirmation, through the Kotlin core, with the same MERGE body as the Mac app." (steps 7, 8, with the emulator test for the other six)
+
 ### 2026-12-13 — No line across the title bar, in every state (visual)
 
 - **Change:** `plan/title-bar-line`, the disk image the `macOS app` workflow builds for it, on Filippo's Mac
