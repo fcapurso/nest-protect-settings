@@ -84,8 +84,6 @@ struct MenuBarContent: View {
     }
 
     private func batteryText(_ alarm: SmokeAlarm) -> String {
-        let health = alarm.batteryHealthy.map { $0 ? "OK" : "Replace soon" } ?? "Unknown"
-        if let level = alarm.batteryLevel { return "\(health) (level \(level))" }
-        return health
+        alarm.batterySummary
     }
 }
