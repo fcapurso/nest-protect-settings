@@ -309,3 +309,33 @@ Every file in the diff appears in the File Structure table. The worktree used is
 - The manual check for criteria 1 and 2, on the real alarm reading in the window and the menu bar. It is owed by the specifying session, through `/manual-check`, and must be recorded in `docs/verification-log.md`. Filippo's Mac is needed for it. Until that entry exists, the shipped status should be reconsidered by the specifying session.
 - The review record for this plan, which the specifying session writes before the squash.
 - Nothing was opened as a pull request and nothing was merged, as the plan says.
+
+## Review record
+
+Reviewed by the specifying session of the Sprint 2 thread on 14 December 2026, after Filippo's combined Sprint 2 check.
+
+### Checks re-run
+
+Not re-run by hand. The host runs the pipeline and the `macOS app` workflow again on this branch, brought up to date with `main`, before the merge, and the required `pipeline / gate` must pass. The branch was also built and tested together with the rest of Sprint 2 on `check/sprint-2`: `macOS app` run 49252636849 and `Android app` run 49252641055, both success, on GitHub runners (macos-15, ubuntu-26.04).
+
+### Found
+
+Public exposure: the diff was read for names, home paths and hostnames. The handover names the container worktree by its absolute path, which is a container path and holds nothing personal. Nothing else.
+
+The handover was right that the shipped status ran ahead of the record. The combined check, steps 4 and 6, now covers criteria 1 and 2 on the real alarm, in the window, the menu bar and the phone.
+
+### Outstanding disposition
+
+- Criteria 1 and 2 on screen: passed by Filippo in the combined check.
+
+### Learnings routed
+
+Nothing generalises beyond this plan.
+
+### Merged because
+
+Its checks are green and Filippo passed the combined Sprint 2 check on 14 December 2026 (`docs/verification-log.md`, entry "Sprint 2 combined check, Mac and Android").
+
+### Tests changed
+
+None. The plan marks no existing test.
