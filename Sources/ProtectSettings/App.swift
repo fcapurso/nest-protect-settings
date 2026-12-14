@@ -19,6 +19,7 @@ struct ProtectSettingsApp: App {
                 .frame(minWidth: 560, minHeight: 640)
         }
         .windowResizability(.contentMinSize)
+        .windowToolbarStyle(.unified)
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button("About Protect") {
