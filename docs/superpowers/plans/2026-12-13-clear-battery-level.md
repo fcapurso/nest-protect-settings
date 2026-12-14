@@ -247,3 +247,95 @@ Run each after the handover report's own commit and paste the command and its ou
 Append `## Handover report` to this file with the six sections of
 `.claude/rules/planning.md`, *Every plan ends with a handover report*, commit it, and
 push. Do not open a pull request and do not merge.
+
+## Handover report
+
+### Task completion
+
+- Task 1, the estimate and the wording: done as written, in `Sources/ProtectCore/Records.swift`.
+- Task 2, the tests: done as written, `Tests/ProtectCoreTests/BatteryTests.swift`.
+- Task 3, the window and the menu: done as written, in `ContentView.swift` and `MenuBar.swift`.
+- Task 4, the notice: done, with the line split as described under Judgment calls.
+- Task 5, compile and test on macOS: done on the first run. Run 49155132182 concluded `success` on commit 681cc32. No rerun was needed.
+- Task 6, ship the item: done. `clear-battery-level` is `status: shipped` with the three modules. See Outstanding for the criterion that the catalog rule asks to be recorded first.
+
+### Verification results
+
+Commands run in `/home/claude/nps-battery` on Linux x86_64, with Node from the container and git from the container. The macOS tests ran on GitHub's `macos-latest` runner.
+
+1. macOS run. `gh api repos/fcapurso/nest-protect-settings/actions/runs/49155132182` gives `completed success`. The run is https://github.com/fcapurso/nest-protect-settings/actions/runs/49155132182 and its build job is 151210803896. Its log, from `gh api repos/fcapurso/nest-protect-settings/actions/jobs/151210803896/logs`, shows:
+   - `Test Suite 'BatteryTests' started`
+   - `Test Case '-[ProtectCoreTests.BatteryTests testNoPercentOutsideTheCurve]' passed`
+   - `Test Case '-[ProtectCoreTests.BatteryTests testPercentFollowsTheCurve]' passed`
+   - `Test Case '-[ProtectCoreTests.BatteryTests testSummaryInWords]' passed`
+   - `Test Suite 'BatteryTests' passed`
+   - `Executed 3 tests, with 0 failures (0 unexpected)`
+   - Whole package: `Executed 38 tests, with 0 failures (0 unexpected)`
+2. `npm --prefix .tropis test` on commit c7b609e. Output ends with `Test Suites: 15 passed, 15 total` and `Tests: 102 passed, 102 total`. The review-record guard passed as well, because this plan has no handover report on `main` yet.
+3. `git diff --stat origin/main...HEAD`, on c7b609e:
+   ```
+    NOTICE                                    |  4 +++-
+    Sources/ProtectCore/Records.swift         | 28 ++++++++++++++++++++++++-
+    Sources/ProtectSettings/ContentView.swift |  4 +---
+    Sources/ProtectSettings/MenuBar.swift     |  4 +---
+    Tests/ProtectCoreTests/BatteryTests.swift | 35 +++++++++++++++++++++++++++++++
+    docs/backlog-board/BOARD.md               | 35 ++++++++++++-------------------
+    feature-catalog.yaml                      |  7 +++++--
+    7 files changed, 85 insertions(+), 32 deletions(-)
+   ```
+   Every file is in the File Structure table. `docs/backlog-board/BOARD.md` is rebuilt by the board hook on commit, as the table says. The `docs/superpowers/plans/` file is the plan itself, which was already on the branch before this work.
+4. `git grep -n -F "(level " -- Sources/ProtectSettings` prints nothing and exits 1. Before the work it printed one line in each of `ContentView.swift` and `MenuBar.swift`.
+
+Re-runs after this report's own commit are in the final reply to the specifying session, since the report cannot contain its own commit.
+
+### Scope
+
+Every file in the diff appears in the File Structure table. The worktree used is `/home/claude/nps-battery`, the worktree the plan named. Nothing was created in the main checkout.
+
+### Judgment calls
+
+- NOTICE: the plan says to add the battery sentence "on its own line, before 'The ha-nest-protect licence'". In the file that phrase sits on the same line as "also ported to Swift." So I put the battery sentence on its own line after "also ported to Swift." and started a new line with "The ha-nest-protect licence, which gpsoauth's matches:". No wording was changed.
+- The board: `docs/backlog-board/BOARD.md` changed in the catalog commit because the board hook rebuilt it. I did not edit it by hand.
+- Commit trailers use the Opus 5.5 co-author line the executor brief gave, not the Haiku line in the session attribution.
+- Commit order: the Swift code is 681cc32, and the catalog change is c7b609e. The macOS run ran on 681cc32. The catalog commit is docs only and touches no Swift path, so the run stays valid for the Swift code.
+
+### What the plan got wrong
+
+- Task 6 sets `shipped` now. The backlog rule in `.claude/rules/catalogs.md` says a backlog item may reach `shipped` only when every acceptance criterion is covered by an automated test or a recorded entry in `docs/verification-log.md`. Criterion 1 (the window and the menu bar show Good or Replace soon with the estimate) and criterion 2 (the under 10 percent and no-voltage wording on screen) are covered only in part. `BatteryTests` covers the wording that `batterySummary` returns. The views only pass that string through and cannot be tested on Linux or in the unit stage. The plan's manual check, which the specifying session writes as `pending`, is the record that would cover them. It has not been written yet. Until it is, the shipped status is ahead of the record the rule asks for.
+- The plan's NOTICE instruction assumed the target sentence sat on its own line. It did not, as noted above.
+
+### Outstanding
+
+- The manual check for criteria 1 and 2, on the real alarm reading in the window and the menu bar. It is owed by the specifying session, through `/manual-check`, and must be recorded in `docs/verification-log.md`. Filippo's Mac is needed for it. Until that entry exists, the shipped status should be reconsidered by the specifying session.
+- The review record for this plan, which the specifying session writes before the squash.
+- Nothing was opened as a pull request and nothing was merged, as the plan says.
+
+## Review record
+
+Reviewed by the specifying session of the Sprint 2 thread on 14 December 2026, after Filippo's combined Sprint 2 check.
+
+### Checks re-run
+
+Not re-run by hand. The host runs the pipeline and the `macOS app` workflow again on this branch, brought up to date with `main`, before the merge, and the required `pipeline / gate` must pass. The branch was also built and tested together with the rest of Sprint 2 on `check/sprint-2`: `macOS app` run 49252636849 and `Android app` run 49252641055, both success, on GitHub runners (macos-15, ubuntu-26.04).
+
+### Found
+
+Public exposure: the diff was read for names, home paths and hostnames. The handover names the container worktree by its absolute path, which is a container path and holds nothing personal. Nothing else.
+
+The handover was right that the shipped status ran ahead of the record. The combined check, steps 4 and 6, now covers criteria 1 and 2 on the real alarm, in the window, the menu bar and the phone.
+
+### Outstanding disposition
+
+- Criteria 1 and 2 on screen: passed by Filippo in the combined check.
+
+### Learnings routed
+
+Nothing generalises beyond this plan.
+
+### Merged because
+
+Its checks are green and Filippo passed the combined Sprint 2 check on 14 December 2026 (`docs/verification-log.md`, entry "Sprint 2 combined check, Mac and Android").
+
+### Tests changed
+
+None. The plan marks no existing test.

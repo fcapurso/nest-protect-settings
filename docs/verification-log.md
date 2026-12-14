@@ -31,6 +31,20 @@ recorded through `/manual-check`. Newest first.
 
 ## Entries
 
+### 2026-12-13 — No line across the title bar, in every state (visual)
+
+- **Change:** `plan/title-bar-line`, the disk image the `macOS app` workflow builds for it, on Filippo's Mac
+- **Pre-conditions:** Protect quit, this build copied to Applications over the old one
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Open Protect from Applications and take a screenshot of the title bar while it reads the alarm, then again once the alarm shows | No line across the title bar in either, the refresh button in the same place |
+| 2 | Click the refresh button and take a screenshot while it spins | No line, the spinner where the button was |
+| 3 | Close the window, choose Open Protect in the menu bar, and take a screenshot | No line |
+| 4 | Choose Forget Google sign-in in the app menu, take a screenshot of the sign-in screen, then sign in again | No line, the refresh button greyed out on the sign-in screen |
+
+- **Result:** pending
+
 ### 2026-12-13 — Protect starts by itself at login (interactive)
 
 - **Change:** `plan/open-at-login`, the disk image the `macOS app` workflow builds for it, on Filippo's Mac

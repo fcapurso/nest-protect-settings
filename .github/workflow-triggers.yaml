@@ -57,3 +57,22 @@ triggers:
       Nothing while the repository is public. Otherwise one macOS job of about five
       minutes for each merged pull request that touched them.
     why: The main branch must still build after each merge.
+  - workflow: android-app.yml
+    event: pull_request
+    starts: >-
+      When a pull request that is not a draft opens, reopens, is marked ready or gets a
+      push touching the Android app, the Kotlin core, the shared test files, the version
+      or this workflow. A push cancels the run it replaces.
+    bills: >-
+      Nothing while the repository is public. Otherwise one Linux job of about fifteen
+      minutes, the emulator test included, for each such push.
+    why: >-
+      The pipeline has no Android SDK and cloud sessions cannot reach dl.google.com, so
+      this is the only build of the app and the only run of its emulator test.
+  - workflow: android-app.yml
+    event: push
+    starts: At each push to the main branch that touches the same files.
+    bills: >-
+      Nothing while the repository is public. Otherwise one Linux job of about fifteen
+      minutes for each merged pull request that touched them.
+    why: The main branch must still build and pass the app's tests after each merge.
