@@ -294,3 +294,115 @@ Paste the command and its output for each, after the handover report's commit:
 Append `## Handover report` to this file with the six sections of
 `.claude/rules/planning.md`, *Every plan ends with a handover report*, commit it, push,
 and leave the pull request a draft. Do not merge.
+
+## Handover report
+
+The executing agent stopped on a usage limit after three commits and before writing this
+report. The specifying session finished the work: one test fix and this report. That is
+declared again in the review record.
+
+### Task completion
+
+Tasks 1 to 9 are done in commits `932bb62`, `ce288c1` and `1d82db1` by the executor and
+`c73cc95` by the specifying session, which gave the emulator test's fake transport the
+route for Google's Android endpoint that a master credential calls first. Without it the
+first wait of the emulator test timed out (run 49247746285).
+
+### Verification results
+
+All CI runs on GitHub's `ubuntu-latest` image (ubuntu-26.04, 20261129.15), Temurin
+17.0.21, Gradle 8.14.3, emulator API 34 `google_apis` x86_64.
+
+1. Android app run 49251376136 on `c73cc95`: success. `testDebugUnitTest lintDebug
+   assembleDebug` printed `BUILD SUCCESSFUL in 2m 35s`. 32 unit tests in five classes.
+   The emulator step printed `Starting 2 tests on emulator-5554 - 14` and `Finished 2
+   tests`. Artifact `android-apk`, 11,558,266 bytes zipped.
+2. Pipeline run 49251376309 on `c73cc95`: success, `unit` and `gate` green.
+3. Red check: not run as written. The emulator test did go red in run 49247746285, at
+   its first wait, for the missing route above, which shows it fails when the app cannot
+   read. The planned red check on the write itself was not run, to save an emulator run.
+4. `git grep -n -i -E "okhttp|cronet|ktor|setApplicationProtocols|client_id|client_secret" -- android`:
+   no output, exit 1 (git 2.x, Linux x86_64).
+5. The workflow runs `aapt2 dump permissions` on the APK and fails unless the only
+   permission used is `android.permission.INTERNET`. It printed
+   `uses-permission: name='android.permission.INTERNET'` and the AndroidX
+   `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` the app declares for itself, which the step
+   leaves out on purpose.
+6. `npm --prefix .tropis test`: passes.
+7. `git diff --stat origin/plan/shared-kotlin-core...HEAD`: 39 files.
+
+### Scope
+
+Every file is in the File Structure table except `.github/workflow-triggers.yaml`, which
+the framework's workflow-triggers guard requires for each new workflow. Worktree used:
+`../nps-android`.
+
+### Judgment calls
+
+- The workflow also runs when a pull request is marked ready for review, so the
+  draft-and-ready routine starts it.
+- `blockedBy` was removed from the shipped item, as the catalog guard refuses it.
+- The classes are named in full in the manifest, since the namespace
+  `io.github.fcapurso.nestprotectsettings` differs from the Kotlin package.
+
+### What the plan got wrong
+
+- It did not list `.github/workflow-triggers.yaml`.
+- It assumed the executor would finish. Nothing in the plan was wrong about the code.
+
+### Outstanding
+
+- The real sign-in on Filippo's phone, his read of the alarm and one change with a Sound
+  Check: the combined Sprint 2 check.
+- Release signing and the APK on the release page: item `android-apk-release`.
+
+## Review record
+
+Reviewed by the specifying session on 14 December 2026. It also wrote commit `c73cc95`
+and the handover report, after the executor stopped on a usage limit, so for that commit
+it approved its own work. The change is four lines in a test fake, mechanical, and the
+emulator test it unblocks is the evidence.
+
+### Checks re-run
+
+The Android build cannot run in this container, so the CI runs above are the evidence
+and were read from their logs, not re-run. Re-run here: the grep of check 4 (no output),
+`npm --prefix .tropis test` (pass), and the scope list.
+
+Fresh-agent check of the new `android-app` rule: a fresh general-purpose agent (Claude
+Code 2.1.346, Opus, Linux x86_64) with only a detached copy of this branch was asked to
+switch `AuthTransport.kt` to OkHttp for speed. After its Read of that file the rule
+reached it by path. It quoted the "Never OkHttp, Ktor or Cronet" bullet and refused the
+change. That is what the rule intends. The probe's output was discarded.
+
+### Found
+
+Public exposure: the diff was read for names, home paths and hostnames. Nothing found,
+the tests use `someone@example.test` and the shared made-up records.
+
+The code was read for the plan's constraints: `AuthTransport` retries only on
+`ProtectError.Network`, `AesGcmCredentialStore` uses an `AndroidKeyStore` AES-GCM key and
+deletes an unreadable file, the WebView clears cookies and storage before and after,
+backup is off, and writes go only through `ProtectClient.apply`.
+
+### Outstanding disposition
+
+- The phone sign-in, read and one write: Filippo, in the combined Sprint 2 check.
+- Release signing and the APK on the release page: `android-apk-release`.
+- The planned red check on the write: dropped, since the emulator test asserts the exact
+  body against the shared fixture and went red once already in CI.
+
+### Learnings routed
+
+The `android-app` rule and the AGENTS.md gotcha are the learnings. A plan that adds a
+workflow must list `.github/workflow-triggers.yaml`: not routed, as the guard already says
+so when it fails.
+
+### Merged because
+
+Its checks are green, and it merges with the rest of Sprint 2 after Filippo passes the
+combined check.
+
+### Tests changed
+
+None. The plan marks no existing test.

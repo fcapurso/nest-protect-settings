@@ -18,6 +18,23 @@ struct ContentView: View {
                 MainView()
             }
         }
+        // The toolbar is present in every phase, so the title bar keeps one height. When it
+        // appeared only once the alarm was read, the title bar grew from 28 to 52 points and
+        // a line stayed where the shorter title bar had ended (macOS 26).
+        .toolbar {
+            ToolbarItem {
+                if model.busy {
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .controlSize(.small)
+                } else {
+                    Button { Task { await model.refresh() } } label: {
+                        Label("Refresh", systemImage: "arrow.clockwise")
+                    }
+                    .disabled(model.phase == .needsSignIn)
+                }
+            }
+        }
     }
 }
 
@@ -75,22 +92,6 @@ struct MainView: View {
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
         .background(Theme.background)
-        .toolbar {
-            // One item that swaps the button for a circular spinner. With a second item
-            // holding only an unstyled `ProgressView`, a line showed across the whole title
-            // bar on macOS 26.
-            ToolbarItem {
-                if model.busy {
-                    ProgressView()
-                        .progressViewStyle(.circular)
-                        .controlSize(.small)
-                } else {
-                    Button { Task { await model.refresh() } } label: {
-                        Label("Refresh", systemImage: "arrow.clockwise")
-                    }
-                }
-            }
-        }
         .safeAreaInset(edge: .bottom) {
             if let message = model.message {
                 HStack {

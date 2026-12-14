@@ -158,3 +158,69 @@ Run each after the handover report's own commit and paste the command and its ou
 Append `## Handover report` to this file with the six sections of
 `.claude/rules/planning.md`, *Every plan ends with a handover report*, commit it, and
 push. Do not open a pull request and do not merge.
+
+## Handover report
+
+### Task completion
+
+- Task 1 done: the `.toolbar` left `MainView` and sits on `ContentView` after the `Group`, as given, with the button disabled while the phase is `.needsSignIn`.
+- Task 2 done: `.windowToolbarStyle(.unified)` follows `.windowResizability(.contentMinSize)`.
+- Task 3 done: the `macOS app` workflow ran on the pushed Swift code at the first attempt.
+- Task 4 done: `title-bar-line` is `shipped` with the two modules.
+- The manual check is owed by the specifying session and was not touched.
+
+### Verification results
+
+Run with git 2.43.0 and Node 22.23 on Linux x86_64 (the app itself compiled on GitHub's macOS runner).
+
+1. macOS app run https://github.com/fcapurso/nest-protect-settings/actions/runs/49154333553 on commit 77c5a75: status `completed`, conclusion `success`, job `build` `success`.
+2. `npm --prefix .tropis test`: `Test Suites: 15 passed, 15 total`, `Tests: 101 passed, 101 total` (run before the report commit, run again after it, see the last line of this section).
+3. `git diff --stat origin/main...HEAD`: App.swift (1), ContentView.swift (33), docs/backlog-board/BOARD.md (34), feature-catalog.yaml (6).
+4. `git grep -n -F ".toolbar {" -- Sources/ProtectSettings/ContentView.swift` printed `Sources/ProtectSettings/ContentView.swift:24:        .toolbar {`, which is inside `ContentView` (lines 4 to 39), before `struct FailedView` at line 41.
+
+### Scope
+
+All files are in the File Structure table (BOARD.md is rebuilt by the board hook on commit). The plan file and bands.yaml were already on `origin/main`. Worktree used: `/home/claude/nps-titlebar`.
+
+### Judgment calls
+
+None of substance. The Swift code was applied verbatim and compiled unchanged.
+
+### What the plan got wrong
+
+Nothing found. The compile cannot show whether the line is gone, which the plan already leaves to the manual check.
+
+### Outstanding
+
+- The manual check on Filippo's Mac across every phase (sign-in, loading, failed, ready, refresh, window reopened from the menu bar).
+- Review record and merge, by the specifying session.
+
+## Review record
+
+Reviewed by the specifying session of the Sprint 2 thread on 14 December 2026, after Filippo's combined Sprint 2 check.
+
+### Checks re-run
+
+Not re-run by hand. The host runs the pipeline and the `macOS app` workflow again on this branch, brought up to date with `main`, before the merge, and the required `pipeline / gate` must pass. The branch was also built and tested together with the rest of Sprint 2 on `check/sprint-2`: `macOS app` run 49252636849 and `Android app` run 49252641055, both success, on GitHub runners (macos-15, ubuntu-26.04).
+
+### Found
+
+Public exposure: the diff was read for names, home paths and hostnames. The handover names the container worktree by its absolute path, which is a container path and holds nothing personal. Nothing else.
+
+Filippo's combined check, steps 1 to 3, passed: no line in any state and refresh in the same place. He also found that the Mac app has no Forget Google sign-in he could find. The plan's step and the handover assumed the app menu item exists, so it is filed as its own fix, not as a defect of this item, whose two criteria passed.
+
+### Outstanding disposition
+
+- The missing Forget Google sign-in on the Mac: filed as a backlog fix after this merge.
+
+### Learnings routed
+
+Nothing generalises beyond this plan.
+
+### Merged because
+
+Its checks are green and Filippo passed the combined Sprint 2 check on 14 December 2026 (`docs/verification-log.md`, entry "Sprint 2 combined check, Mac and Android").
+
+### Tests changed
+
+None. The plan marks no existing test.
