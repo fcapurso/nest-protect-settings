@@ -62,17 +62,6 @@ android-app:
   seen:
     status: idea
     blockers: [shared-kotlin-core]
-android-sign-in-spike:
-  band: B
-  value: 4
-  valueWhy: "Everything Android depends on this answer."
-  effort: 2
-  effortWhy: "An Android WebView, the token swap and TLS without ALPN on a real phone."
-  bundle: android
-  verdict: "Do first of the Android work. Its answer is a go or no-go for the rest."
-  seen:
-    status: idea
-    blockers: []
 clear-battery-level:
   band: B
   value: 2
@@ -81,27 +70,17 @@ clear-battery-level:
   effortWhy: "One line of text in the window and the menu, once the unit is confirmed."
   verdict: "Small and worth doing next. Shaping must check what the number means before showing it."
   seen:
-    status: idea
-    blockers: []
-open-at-login:
-  band: A
-  value: 4
-  valueWhy: "Without it the menu bar watch and its notifications stop at every restart until Filippo opens the app."
-  effort: 2
-  effortWhy: "One small type around SMAppService, an app delegate and one menu item."
-  verdict: "Do now. Filippo wants it in release 0.2.0."
-  seen:
-    status: shipped
+    status: building
     blockers: []
 replace-by-reminder:
-  band: D
+  band: B
   value: 2
   valueWhy: "The replace-by date is years away and the alarm itself warns near its end of life."
   effort: 1
-  effortWhy: "One more check once notifications exist."
-  verdict: "Leave it until the replace-by date is within a year, or until notifications ship and it costs almost nothing."
+  effortWhy: "One more check now that notifications exist."
+  verdict: "Notifications shipped in 0.2.0, so it now costs almost nothing. In Sprint 2."
   seen:
-    status: idea
+    status: building
     blockers: []
 settings-snapshots:
   band: B
@@ -122,8 +101,8 @@ shared-kotlin-core:
   bundle: android
   verdict: "Worth it only once the spike says go."
   seen:
-    status: idea
-    blockers: [android-sign-in-spike]
+    status: building
+    blockers: []
 sign-in-tips:
   band: B
   value: 2

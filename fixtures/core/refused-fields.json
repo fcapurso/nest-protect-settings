@@ -1,0 +1,12 @@
+[
+  "software_version",
+  "hushed_state",
+  "smoke_status",
+  "gesture_hush_enable",
+  "auto_away",
+  "wired_led_enable",
+  "co_status",
+  "heat_status",
+  "night_light_brightness_x",
+  "device_locale_x"
+]
