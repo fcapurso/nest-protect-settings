@@ -5,6 +5,7 @@ name: Android app
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths: ['android/**', 'kotlin/**', 'fixtures/**', 'VERSION', '.github/workflows/android-app.yml']
   push:
     branches: [main]

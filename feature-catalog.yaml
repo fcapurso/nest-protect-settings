@@ -462,8 +462,6 @@
   refs:
     - docs/superpowers/specs/2026-12-13-more-platforms.md
     - docs/superpowers/plans/2026-12-14-android-app.md
-  blockedBy:
-    - shared-kotlin-core
 - id: android-apk-release
   title: An APK with every release
   status: idea
