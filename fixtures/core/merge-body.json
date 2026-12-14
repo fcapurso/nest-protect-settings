@@ -1,0 +1,59 @@
+{
+  "nowMillis": 1765563600000,
+  "answers": {
+    "iframerpc": {
+      "access_token": "google-token",
+      "expires_in": 3599
+    },
+    "issue_jwt": {
+      "jwt": "service-jwt"
+    },
+    "session": {
+      "userid": "user-1",
+      "access_token": "nest-token",
+      "urls": {
+        "transport_url": "https://transport.example"
+      }
+    },
+    "put": {
+      "objects": [
+        {
+          "object_key": "topaz.FAKESERIAL",
+          "object_revision": -11,
+          "object_timestamp": 1765563600000
+        }
+      ]
+    }
+  },
+  "change": {
+    "kind": "language",
+    "value": "en_US"
+  },
+  "request": {
+    "url": "https://transport2.example/v6/put",
+    "headers": {
+      "Authorization": "Basic nest-token",
+      "X-nl-user-id": "user-1",
+      "X-nl-protocol-version": "1",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "session": "macos-user-1-1765563600000",
+      "objects": [
+        {
+          "object_key": "topaz.FAKESERIAL",
+          "base_object_revision": -12,
+          "op": "MERGE",
+          "value": {
+            "device_locale": "en_US"
+          }
+        }
+      ]
+    }
+  },
+  "result": {
+    "key": "topaz.FAKESERIAL",
+    "revision": -11,
+    "storedAtMillis": 1765563600000
+  }
+}

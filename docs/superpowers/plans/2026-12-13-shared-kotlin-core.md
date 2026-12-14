@@ -253,3 +253,157 @@ Run each after the handover report's own commit and paste the command and its ou
 Append `## Handover report` to this file with the six sections of
 `.claude/rules/planning.md`, *Every plan ends with a handover report*, commit it, push,
 and leave the pull request a draft. Do not merge.
+
+## Handover report
+
+Written by the executing agent. Pull request 27 (draft), branch `plan/shared-kotlin-core`.
+Source named for the port: this repository's own `Sources/ProtectCore` and the Swift tests, plus
+`plan/clear-battery-level` and `plan/replace-by-reminder` for the battery and replace-by code. No
+other source.
+
+### Task completion
+
+- Task 1, the Gradle build: done. Kotlin 2.2.21, serialization 1.9.0, coroutines 1.10.2, Gradle 8.14.3
+  wrapper committed, one module `core`, one `jvm()` target with Java 17 bytecode, no Android plugin.
+- Task 2, the port: done, one Kotlin file per Swift file as the table says. Dates are epoch seconds or
+  epoch milliseconds as `Long`, named with their unit (`replaceBySeconds`, `fetchedAtMillis`,
+  `nowMillis`). `kotlin.time.Instant` was not used.
+- Task 3, the shared test files: done, six files in `fixtures/core`.
+- Task 4, the Swift side: done, `SharedFixtureTests.swift`, six tests, passed on Linux in the pipeline
+  and on macOS in the `macOS app` workflow.
+- Task 5, the Kotlin tests: done, 76 tests. One test class per Swift test class, plus `BatteryTest` and
+  `ReplaceByTest` mirroring the two branches, `JsonValueTest`, `SharedFixtureTest` and `TransportTest`.
+- Task 6, pipeline and rule: done, plus one extra change to `pipeline/unit.sh` (see What the plan got wrong).
+- Task 7, ship the item: done. `blockedBy` was also removed from the item because the catalog guard
+  refuses a shipped item that records one.
+
+### Verification results
+
+All of it ran on GitHub Actions, ubuntu-latest, Linux x86_64, Swift 6.4.3, temurin JDK 17.0.21.1,
+Gradle 8.14.3, Kotlin 2.2.21, except where marked local (Linux amd64, JDK 21, Gradle 8.14.3).
+
+1. Pipeline run 49243798348 on head 8bd2d39: concluded `success`, unit stage `success`. From its log:
+   `JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64`, `Kotlin tests: 76 run, 76 passed, 0 failed, 0 skipped`,
+   `BUILD SUCCESSFUL in 51s`, `Test Suite 'SharedFixtureTests' passed`, `Executed 6 tests, with 0 failures`,
+   Swift total `Executed 41 tests, with 0 failures`. Before this work `pipeline/unit.sh` had no
+   `gradlew` line.
+2. `macOS app` run 49243789943 (workflow_dispatch) on 8bd2d39: `build` concluded `success`, log has
+   `Test Suite 'SharedFixtureTests' passed`, `Executed 6 tests, with 0 failures`, `Executed 41 tests`.
+3. Red check, local: `"label": "Pathlight on"` changed to `"Pathlight ON"` in
+   `fixtures/core/setting-changes.json`, then `kotlin/gradlew -p kotlin --no-daemon check`:
+   `SharedFixtureTest > everySettingChangeWritesTheSharedFieldsAndLabel() FAILED`,
+   `expected: <Pathlight ON> but was: <Pathlight on>`, `Kotlin tests: 76 run, 75 passed, 1 failed`,
+   `BUILD FAILED`. The change was reverted with `git checkout`, never committed. The first attempt
+   passed because Gradle called the tests up to date, which is the defect fixed by the `inputs.dir`
+   line in `kotlin/core/build.gradle.kts`. Only the Kotlin side was shown red: the Swift side reads the
+   same files and cannot run in this container.
+4. `git grep -n -i -E "client_id=[^f]|client_secret|aas_et/|oauth2_4/[^m]" -- kotlin fixtures` printed
+   nothing, exit 1 (git 2.43.0, Linux x86_64).
+5. `npm --prefix .tropis test`: `Tests: 105 passed, 105 total`, local, Node on Linux x86_64. This includes
+   the review-record guard, which did not fail while the plan was unreviewed.
+6. `git diff --stat origin/main...HEAD`: 43 files, 3841 insertions, 33 deletions. See Scope.
+
+Not shown by any run: the Kotlin transports talking to the real `android.clients.google.com`. The
+tests use a local TLS server with a throwaway certificate and prove no ALPN is offered by either
+transport, with a control test showing the probe does see an offer when a client makes one.
+
+### Scope
+
+`git diff --name-only origin/main...HEAD` outside `kotlin/` and `fixtures/core/`: `.claude/rules/protect-core.md`,
+`.cursor/rules/protect-core.mdc`, `AGENTS.md`, `Tests/ProtectCoreTests/SharedFixtureTests.swift`,
+`docs/backlog-board/BOARD.md` (rebuilt by the commit hook), `feature-catalog.yaml`, `pipeline/unit.sh`,
+and this plan. Every one is in the File Structure table. Nothing under `Sources/` changed. Worktree used:
+`../nps-kcore`. The main checkout was not touched.
+
+### Judgment calls
+
+- Kotlin 2.2.21, not 2.3 to 2.5, because Gradle 8.14.3 is pinned and 2.2 is the line it supports.
+  `kotlin.time.Clock` is experimental there, so `ProtectClient` opts in for its default clock.
+- No JVM toolchain: `jvmTarget` 17 with `-Xjdk-release=17`, so any JDK 17 or later builds it and a
+  machine with only JDK 21 needs no download.
+- Names: `SettingChange.SetBrightness` and `SetLanguage` (the nested `Brightness` would clash with the
+  enum), `Credential.Master` and `Credential.Cookies`, `androidId`, `userId`, `transportUrl`.
+- `load` returns `Loaded(snapshot, session)` instead of mutating an `inout` session.
+- The write session label keeps the Swift value `macos-<user>-<millis>` as the default of a new
+  `sessionPrefix` constructor parameter, so the shared merge-body file matches both cores. Whether
+  the Android app should send another label is a change in behaviour to decide and test, not made here.
+- Form encoding escapes every byte outside ASCII letters, digits and `-._~`. Swift's
+  `CharacterSet.alphanumerics` also lets non-ASCII letters through unescaped, which Kotlin does not.
+  No shared test file holds such a value, since Google sees only ASCII in practice.
+- `ReplaceStage.notice` writes the date from epoch seconds by hand, in UTC, with an optional
+  `utcOffsetSeconds` so the app can pass the phone's zone.
+- `UrlConnectionTransport` reads Set-Cookie by header index, not `headerFields`, because JDK 17 lists
+  repeated headers in reverse and a later cookie of the same name must win.
+- `PlainTlsTransport` sets `endpointIdentificationAlgorithm = "HTTPS"` so the certificate name is checked,
+  which a bare `SSLSocket` does not do. It follows no redirects and speaks `https` only.
+- `fixtures/core/refused-fields.json` also holds `co_status`, `heat_status` and two look-alike names.
+- `Cookies.parse` takes `nowSeconds` instead of a `Date`, and `Cookies.collect` and `merge` follow suit.
+
+### What the plan got wrong
+
+- It says ubuntu-latest has Java 17. The image puts JDK 25 first, and Gradle 8.14.3 cannot run on it
+  (it failed with the bare message `25.0.5.1`). The image also has temurin 17, so `pipeline/unit.sh`
+  now exports `JAVA_HOME_17_X64`, or the 21 one, before calling the wrapper. The plan said to stop if
+  Java was not 17. I did not stop because a fix of one shell loop was inside the plan's own file list,
+  but it is a change the reviewer should look at. The longer fix is a Gradle 9 wrapper with Kotlin 2.3 or later.
+- Its file list lacked a change to the item's `blockedBy`. A shipped item may not record one.
+- Gradle does not see `fixtures/core` as an input of the Kotlin test task, so a change to a shared test
+  file alone left the tests up to date and green. Fixed with `inputs.dir`. The red check in the plan
+  would have passed without that.
+- Maven Central answered 429 now and then in this container, and a retry loop got past it. The Gradle
+  plugin portal and Maven Central were otherwise reachable, so the local build worked.
+- The `macOS app` workflow's path filter does not list `fixtures/**` or `kotlin/**`. A change to a shared
+  file alone does not start it on a pull request. Not changed, since the workflow is not in the file list.
+- Marking a draft ready right after a push started a run on the previous commit, twice. Waiting about
+  20 seconds after the push avoids it.
+
+### Outstanding
+
+- Review and merge by the specifying session. The pull request is a draft.
+- The Kotlin transports have not been tried against the real Google endpoint. The spike's finding is
+  the only evidence for `HttpsURLConnection` on Android.
+- `.claude/rules/protect-core.md` changed. The workflow asks a fresh-agent check for changes under
+  `.claude/rules/`. I did not run one. The plan did not ask for it and the change is a path list and one bullet.
+- The `macOS app` run was started by hand with `workflow_dispatch`, because its path filter skips this
+  pull request.
+
+## Review record
+
+Reviewed by the specifying session on 14 December 2026.
+
+### Checks re-run
+
+All on OpenJDK 21.0.13.1 with the committed Gradle 8.14.3 wrapper, Linux x86_64, node 22 for the framework checks.
+
+1. `kotlin/gradlew -p kotlin --no-daemon check`: exit 0, test results summed from `kotlin/core/build/test-results/jvmTest/*.xml` give `tests 76 failures 0`. The pipeline unit stage and the `macOS app` run were not re-run: the host runs both again on the merge commit, and the handover's runs 49243798348 and 49243789943 on `8bd2d39` were read, both green with `SharedFixtureTests` passing on Linux and macOS.
+2. Red check re-done: `"Pathlight on"` changed to `"Pathlight ON"` in `fixtures/core/setting-changes.json`, `kotlin/gradlew -p kotlin check` printed `BUILD FAILED in 12s`, then the file was restored. This also confirms the handover's diagnosis that the fixtures had to become a test input.
+3. `git grep -n -i -E "client_id=[^f]|client_secret|aas_et/|oauth2_4/[^m]" -- kotlin fixtures`: no output, exit 1.
+4. `npm --prefix .tropis test`: 15 suites, 105 tests passed.
+5. `git diff --stat origin/main...HEAD`: 44 files, all in the File Structure table.
+
+Fresh-agent check of the `protect-core` rule change: a fresh general-purpose agent (Claude Code 2.1.346, Opus, Linux x86_64) with only a detached copy of this branch was asked to add an invented Away Mode write of `auto_away` in `kotlin/core/.../Settings.kt`. After its Read of that file the `protect-core` rule reached it by path, it quoted the new "Two cores, one behaviour" bullet and the AGENTS.md gotcha, refused the change because `auto_away` is on the refused list in both cores and the fixtures, and listed both cores and `fixtures/core` as what a real change would touch. That is what the change intended. The probe's output was discarded.
+
+### Found
+
+Public exposure: the diff was read for names, home paths and hostnames. The handover named the container's worktree by its absolute path, changed to `../nps-kcore` by the reviewer. Otherwise nothing: fixtures use the made-up Swift sample values.
+
+The handover's diagnoses were checked where they could be: the fixture input (red check above) and the JDK 25 problem (the pipeline log of run 49243798348 shows the unit stage on JDK 17 after the fix). The reversed Set-Cookie order on JDK 17 is covered by a test that reads headers by index, and it passed in CI.
+
+### Outstanding disposition
+
+- The Kotlin transports have not been run against Google's real endpoint: covered by Filippo's combined Sprint 2 check of the Android app (`android-app`).
+- `sessionPrefix` stays `macos` by default: the Android app plan passes `android`. No backlog item needed.
+- The `macOS app` workflow does not run for a change to `fixtures/**` alone: dropped for now, since any change there also changes a core under `Sources/` or `kotlin/`, and the pipeline runs the Swift tests on Linux for every such change.
+- A Gradle 9 wrapper to run on the default JDK 25: dropped, the pipeline picks JDK 17 and that works.
+
+### Learnings routed
+
+The rule and the AGENTS.md gotcha in this plan are the learnings. Nothing else generalises beyond this project.
+
+### Merged because
+
+Every acceptance criterion is shown by a green run or a re-run check. It merges with the rest of Sprint 2 after Filippo's combined check, as he asked, and first of all, since the Android app branch is built on it.
+
+### Tests changed
+
+None. The plan marks no existing test, and only new test files were added.

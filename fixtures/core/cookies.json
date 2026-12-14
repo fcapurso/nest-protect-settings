@@ -1,0 +1,127 @@
+{
+  "now": 1800000000,
+  "merge": [
+    {
+      "original": "A=1; B=2; C=3",
+      "updated": {
+        "B": "20",
+        "D": "4"
+      },
+      "deleted": [
+        "C"
+      ],
+      "expected": "A=1; B=20; D=4"
+    },
+    {
+      "original": "SID=old; HSID=h; SSID=s",
+      "updated": {
+        "SID": "new"
+      },
+      "deleted": [
+        "HSID"
+      ],
+      "expected": "SID=new; SSID=s"
+    },
+    {
+      "original": "A=1",
+      "updated": {},
+      "deleted": [],
+      "expected": "A=1"
+    },
+    {
+      "original": "A=1;B=2;;C",
+      "updated": {
+        "Z": "9",
+        "D": "4"
+      },
+      "deleted": [],
+      "expected": "A=1; B=2; D=4; Z=9"
+    }
+  ],
+  "collect": [
+    {
+      "headers": [
+        "SID=; Max-Age=0; Domain=accounts.google.com",
+        "SID=fresh; Domain=.google.com"
+      ],
+      "updated": {
+        "SID": "fresh"
+      },
+      "deleted": []
+    },
+    {
+      "headers": [
+        "SID=new; Domain=.google.com; Path=/",
+        "HSID=; Max-Age=0"
+      ],
+      "updated": {
+        "SID": "new"
+      },
+      "deleted": [
+        "HSID"
+      ]
+    },
+    {
+      "headers": [
+        "not a cookie",
+        "=novalue"
+      ],
+      "updated": {},
+      "deleted": []
+    }
+  ],
+  "parse": [
+    {
+      "header": "X=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Priority=HIGH",
+      "name": "X",
+      "value": "",
+      "deletes": true
+    },
+    {
+      "header": "SID=abc; Max-Age=3600; Path=/",
+      "name": "SID",
+      "value": "abc",
+      "deletes": false
+    },
+    {
+      "header": "SID=abc; Max-Age=-1",
+      "name": "SID",
+      "value": "abc",
+      "deletes": true
+    },
+    {
+      "header": "SID=abc; Expires=Fri, 01 Jan 2100 00:00:00 GMT",
+      "name": "SID",
+      "value": "abc",
+      "deletes": false
+    },
+    {
+      "header": "A=b=c; Path=/",
+      "name": "A",
+      "value": "b=c",
+      "deletes": false
+    },
+    {
+      "header": "X=1; Expires=Thursday, 01-Jan-70 00:00:00 GMT",
+      "name": "X",
+      "value": "1",
+      "deletes": true
+    },
+    {
+      "header": "X=1; Expires=Thu, 01-Jan-1970 00:00:00 GMT",
+      "name": "X",
+      "value": "1",
+      "deletes": true
+    },
+    {
+      "header": "X=1; Max-Age=60; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+      "name": "X",
+      "value": "1",
+      "deletes": false
+    }
+  ],
+  "parseRefused": [
+    "no equals sign",
+    "=value"
+  ]
+}
