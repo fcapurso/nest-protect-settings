@@ -1,5 +1,5 @@
 ---
-paths: ["Sources/ProtectCore/**", "Sources/ProtectSettings/**"]
+paths: ["Sources/ProtectCore/**", "Sources/ProtectSettings/**", "kotlin/**", "fixtures/**"]
 ---
 # The core and the app: what may be written to the alarm
 <!-- layer: project -->
@@ -10,3 +10,4 @@ paths: ["Sources/ProtectCore/**", "Sources/ProtectSettings/**"]
 - **No Google identifiers in the code, with one agreed exception.** No client ids or secrets. The only ones allowed are the two public Android signature hashes and the package name in `GoogleAccount.swift`, which the in-app sign-in needs and Filippo accepted on 12 December 2026. Add no others without asking him. Credentials live only in the Keychain, and the sign-in web view keeps no data.
 - **Google's Android sign-in endpoint goes through `PlainTLSTransport` only.** It refuses TLS that offers ALPN, which URLSession always does, so a request sent through URLSession fails with BadAuthentication.
 - **`ProtectCore` imports Foundation only.** The unit stage builds it on Linux. SwiftUI, AppKit and Security belong in `ProtectSettings`.
+- **Two cores, one behaviour.** The Kotlin core under kotlin/ is a port of ProtectCore. A change to what either core sends or reads goes to both, with the shared test files in fixtures/core changed first.
