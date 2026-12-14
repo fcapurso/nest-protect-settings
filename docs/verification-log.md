@@ -65,7 +65,8 @@ recorded through `/manual-check`. Newest first.
 | 3 | Close the window, choose Open Protect in the menu bar, and take a screenshot | No line |
 | 4 | Choose Forget Google sign-in in the app menu, take a screenshot of the sign-in screen, then sign in again | No line, the refresh button greyed out on the sign-in screen |
 
-- **Result:** pending
+- **Result:** skipped — folded into the Sprint 2 combined check of 2026-12-14, steps 1 to 3, which Filippo passed
+- **Notes:** Filippo asked on 13 December 2026 for one check for the whole sprint instead of one per change
 
 ### 2026-12-13 — Protect starts by itself at login (interactive)
 
