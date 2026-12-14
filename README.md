@@ -1,5 +1,7 @@
 # Settings for Nest Protect
 
+> **Archived, December 2026.** This project is finished and no longer maintained. The Google Home app now shows every Nest Protect setting this app was built to change, spoken language included, so use the Google Home app instead. The code stays here for reference.
+
 An unofficial macOS app to read and change the settings of a Nest Protect smoke and CO alarm after Google retires the Nest app on 25 January 2027. The Google Home app shows no settings for some Protects, so without the Nest app there is no way to change the spoken language, the Pathlight brightness or the other settings. Protect, this app, makes the same calls the Nest app made, from your Mac, and watches the alarm from the menu bar.
 
 > **Unofficial, and at your own risk.** This project is not made, endorsed or supported by Google. It uses an undocumented API that Google can change or switch off at any time, and using it may break Google's terms of service. Nest and Nest Protect are trademarks of Google LLC, named here only to say which device the app works with. The alarm never depends on this app: whatever happens here, it keeps detecting smoke and CO.
