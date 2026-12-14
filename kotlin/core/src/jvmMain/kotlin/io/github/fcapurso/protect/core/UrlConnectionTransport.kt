@@ -63,9 +63,17 @@ class UrlConnectionTransport(
             val status = connection.responseCode
             val stream = if (status >= 400) connection.errorStream else connection.inputStream
             val bytes = stream?.use { it.readBytes() } ?: ByteArray(0)
-            val setCookies = connection.headerFields.entries
-                .filter { it.key != null && it.key.equals("Set-Cookie", ignoreCase = true) }
-                .flatMap { it.value }
+            // By index, in the order on the wire. `headerFields` can list repeated headers
+            // in reverse on some JDKs, and a later Set-Cookie for a name must win.
+            val setCookies = ArrayList<String>()
+            var index = 1
+            while (true) {
+                val key = connection.getHeaderFieldKey(index)
+                val value = connection.getHeaderField(index)
+                if (key == null && value == null) break
+                if (key != null && value != null && key.equals("Set-Cookie", ignoreCase = true)) setCookies.add(value)
+                index++
+            }
             return HttpReply(
                 status = status,
                 body = bytes,
