@@ -1,0 +1,95 @@
+{
+  "answer": {
+    "updated_buckets": [
+      {
+        "object_key": "topaz.FAKESERIAL",
+        "object_revision": -12,
+        "object_timestamp": 1765560000000,
+        "value": {
+          "night_light_enable": true,
+          "ntp_green_led_enable": false,
+          "night_light_brightness": 2,
+          "ntp_green_led_brightness": 2,
+          "steam_detection_enable": true,
+          "heads_up_enable": true,
+          "device_locale": "nl_NL",
+          "where_id": "room-1",
+          "spoken_where_id": "room-1",
+          "structure_id": "home-1",
+          "smoke_status": 0,
+          "co_status": 0,
+          "heat_status": 0,
+          "battery_health_state": 0,
+          "battery_level": 4749,
+          "software_version": "3.4rc6",
+          "model": "Topaz-2.33",
+          "replace_by_date_utc_secs": 1900000000,
+          "component_smoke_test_passed": true,
+          "component_co_test_passed": true
+        }
+      },
+      {
+        "object_key": "where.home-1",
+        "object_revision": 3,
+        "object_timestamp": 1765560000000,
+        "value": {
+          "wheres": [
+            {
+              "where_id": "room-2",
+              "name": "Kitchen"
+            },
+            {
+              "where_id": "room-1",
+              "name": "Hallway"
+            }
+          ]
+        }
+      }
+    ],
+    "service_urls": {
+      "urls": {
+        "transport_url": "https://transport2.example"
+      }
+    }
+  },
+  "expected": {
+    "alarmCount": 1,
+    "alarmId": "topaz.FAKESERIAL",
+    "revision": -12,
+    "language": "nl_NL",
+    "brightness": 2,
+    "pathlight": true,
+    "nightlyPromise": false,
+    "steamCheck": true,
+    "headsUp": true,
+    "roomId": "room-1",
+    "structureId": "home-1",
+    "batteryHealthy": true,
+    "batteryLevel": 4749,
+    "allClear": true,
+    "model": "Topaz-2.33",
+    "softwareVersion": "3.4rc6",
+    "replaceBySeconds": 1900000000,
+    "selfTests": [
+      {
+        "part": "co",
+        "passed": true
+      },
+      {
+        "part": "smoke",
+        "passed": true
+      }
+    ],
+    "rooms": [
+      {
+        "id": "room-1",
+        "name": "Hallway"
+      },
+      {
+        "id": "room-2",
+        "name": "Kitchen"
+      }
+    ],
+    "transportUrl": "https://transport2.example"
+  }
+}

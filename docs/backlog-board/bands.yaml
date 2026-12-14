@@ -62,17 +62,6 @@ android-app:
   seen:
     status: idea
     blockers: [shared-kotlin-core]
-android-sign-in-spike:
-  band: B
-  value: 4
-  valueWhy: "Everything Android depends on this answer."
-  effort: 2
-  effortWhy: "An Android WebView, the token swap and TLS without ALPN on a real phone."
-  bundle: android
-  verdict: "Do first of the Android work. Its answer is a go or no-go for the rest."
-  seen:
-    status: idea
-    blockers: []
 clear-battery-level:
   band: B
   value: 2
@@ -112,8 +101,8 @@ shared-kotlin-core:
   bundle: android
   verdict: "Worth it only once the spike says go."
   seen:
-    status: idea
-    blockers: [android-sign-in-spike]
+    status: building
+    blockers: []
 sign-in-tips:
   band: B
   value: 2
