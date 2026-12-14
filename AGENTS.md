@@ -17,6 +17,7 @@ An unofficial macOS app that reads and changes the settings of one Nest Protect 
 - **Foundation must never handle the Google cookies.** URLSession would keep its own cookie store and join repeated Set-Cookie headers with commas, which hides Google's rotations and deletions. `URLSessionTransport` turns cookie storage off and the client sends and merges the cookie string by hand.
 - **The repository is public and the alarm is real.** Never commit serials, MAC or IP addresses, structure or user ids, tokens, cookies or captures. Tests use made-up values. Never test a write against the real alarm without Filippo at home to check it with a Sound Check.
 - **There are two cores.** kotlin/ holds a Kotlin port of ProtectCore for Android. Both read fixtures/core, so a change to either core's writes, reads or sign-in fails the other's tests until both agree. kotlin/gradlew -p kotlin check runs the Kotlin tests.
+- **The Android app builds only in CI.** android/ is a separate Gradle build on the Kotlin core. dl.google.com is not reachable from a cloud session, so `.github/workflows/android-app.yml` is its only build.
 - Expected to grow after the first test against the real alarm.
 
 ## Setting up a working copy
@@ -60,11 +61,12 @@ scripts/build-app.sh          # macOS only, writes build/Protect.app
 scripts/make-dmg.sh           # macOS only, after build-app.sh, writes the release disk image
 /release                      # drafts the notes, then prints the promote trigger. Never run the trigger yourself
 npm --prefix .tropis test     # framework checks
+kotlin/gradlew -p android testDebugUnitTest assembleDebug   # Android app, needs dl.google.com
 ```
 
 ## Commit scopes
 
-`core` (Sources/ProtectCore), `app` (Sources/ProtectSettings, scripts), `tests`, `ci` (pipeline, workflows), `docs`, `framework` (.claude, .tropis). Pull requests are squash-merged, so the squash message is the one that counts.
+`core` (Sources/ProtectCore), `app` (Sources/ProtectSettings, scripts), `tests`, `ci` (pipeline, workflows), `android` (android/), `docs`, `framework` (.claude, .tropis). Pull requests are squash-merged, so the squash message is the one that counts.
 
 ## Writing style
 

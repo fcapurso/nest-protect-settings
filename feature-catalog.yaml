@@ -445,7 +445,7 @@
     - docs/superpowers/plans/2026-12-13-shared-kotlin-core.md
 - id: android-app
   title: Protect on Android
-  status: building
+  status: shipped
   type: feature
   layer: product
   value: Filippo signs in, sees the alarm's status and changes its settings from his
@@ -457,7 +457,8 @@
     - Each of the seven settings is sent only after a confirmation, through the Kotlin
       core, with the same MERGE body as the Mac app.
     - CI builds the app, runs its unit and emulator tests and keeps the APK for a week.
-  modules: []
+  modules:
+    - android/app
   refs:
     - docs/superpowers/specs/2026-12-13-more-platforms.md
     - docs/superpowers/plans/2026-12-14-android-app.md
