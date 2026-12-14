@@ -335,15 +335,20 @@
     - menu-bar-status
 - id: replace-by-reminder
   title: Reminder before the alarm's replace-by date
-  status: idea
+  status: building
   type: feature
   layer: product
   value: Filippo is reminded in good time to buy a new alarm before the old one reaches
     the end of its life.
-  acceptanceCriteria: []
+  acceptanceCriteria:
+    - Protect sends a notification once the replace-by date is 90 days away or less,
+      another once it is 30 days away or less, and another once it has passed.
+    - Each of those notifications is sent once, also across restarts of the app.
+    - The rules are unit tests in the core, with made-up dates.
   modules: []
   refs:
     - docs/project-brief.md
+    - docs/superpowers/plans/2026-12-13-replace-by-reminder.md
   after:
     - problem-notifications
 # Restoring writes settings, so it goes through SettingChange like any other write and
@@ -404,39 +409,61 @@
 # iOS and Windows. The Mac app stays. Scoping and the choice of approach are in the spec.
 - id: android-sign-in-spike
   title: Can Protect sign in on an Android phone?
-  status: idea
+  status: shipped
   type: spike
   layer: product
   value: Before building an Android app, Filippo knows whether Google's sign-in and the
     token swap work from an app on his phone, so no work is spent on a dead end.
-  acceptanceCriteria: []
+  acceptanceCriteria:
+    - A findings document gives a go, go with conditions, or no-go, backed by probe runs
+      anyone can open.
+    - It says whether Google's Android sign-in endpoint answers an Android app over TLS
+      without ALPN, and which transport does it.
+    - It says whether Google's sign-in page loads in an Android WebView and whether its
+      cookies can be read back.
+    - It names what is still unproven until Filippo signs in on his own phone.
   modules: []
   refs:
     - docs/superpowers/specs/2026-12-13-more-platforms.md
+    - docs/superpowers/plans/2026-12-13-android-sign-in-spike.md
 - id: shared-kotlin-core
   title: A shared core for the phone and later platforms
-  status: idea
+  status: shipped
   type: chore
   layer: product
   value: The Android app, and later iOS and Windows, send exactly the same safe writes
     as the Mac app, checked by test files both cores read.
-  acceptanceCriteria: []
-  modules: []
+  acceptanceCriteria:
+    - A Kotlin core under kotlin/ signs in, reads and writes the alarm as ProtectCore does.
+    - One folder of made-up test files is read by both the Swift and the Kotlin tests, so a
+      change to one core's writes fails the other's tests until both agree.
+    - The token swap is never sent with ALPN.
+    - The pipeline's unit stage runs the Kotlin tests.
+  modules:
+    - kotlin/core
+    - fixtures/core
   refs:
     - docs/superpowers/specs/2026-12-13-more-platforms.md
-  blockedBy:
-    - android-sign-in-spike
+    - docs/superpowers/specs/2026-12-13-android-sign-in-spike.md
+    - docs/superpowers/plans/2026-12-13-shared-kotlin-core.md
 - id: android-app
   title: Protect on Android
-  status: idea
+  status: building
   type: feature
   layer: product
   value: Filippo signs in, sees the alarm's status and changes its settings from his
     phone, with the same confirmations as on the Mac.
-  acceptanceCriteria: []
+  acceptanceCriteria:
+    - Filippo signs in on his phone with Google's own page, and the lasting token is kept
+      only under the Android Keystore.
+    - The app shows the alarm's status as the Mac app does, in Android's own look.
+    - Each of the seven settings is sent only after a confirmation, through the Kotlin
+      core, with the same MERGE body as the Mac app.
+    - CI builds the app, runs its unit and emulator tests and keeps the APK for a week.
   modules: []
   refs:
     - docs/superpowers/specs/2026-12-13-more-platforms.md
+    - docs/superpowers/plans/2026-12-14-android-app.md
   blockedBy:
     - shared-kotlin-core
 - id: android-apk-release

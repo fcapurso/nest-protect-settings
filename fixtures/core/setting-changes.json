@@ -1,0 +1,168 @@
+[
+  {
+    "change": {
+      "kind": "pathlight",
+      "value": true
+    },
+    "fields": {
+      "night_light_enable": true,
+      "night_light_continuous": false
+    },
+    "label": "Pathlight on"
+  },
+  {
+    "change": {
+      "kind": "pathlight",
+      "value": false
+    },
+    "fields": {
+      "night_light_enable": false,
+      "night_light_continuous": false
+    },
+    "label": "Pathlight off"
+  },
+  {
+    "change": {
+      "kind": "nightlyPromise",
+      "value": true
+    },
+    "fields": {
+      "ntp_green_led_enable": true
+    },
+    "label": "Nightly Promise on"
+  },
+  {
+    "change": {
+      "kind": "nightlyPromise",
+      "value": false
+    },
+    "fields": {
+      "ntp_green_led_enable": false
+    },
+    "label": "Nightly Promise off"
+  },
+  {
+    "change": {
+      "kind": "brightness",
+      "value": 1
+    },
+    "fields": {
+      "night_light_brightness": 1,
+      "ntp_green_led_brightness": 1
+    },
+    "label": "Brightness low"
+  },
+  {
+    "change": {
+      "kind": "brightness",
+      "value": 2
+    },
+    "fields": {
+      "night_light_brightness": 2,
+      "ntp_green_led_brightness": 2
+    },
+    "label": "Brightness medium"
+  },
+  {
+    "change": {
+      "kind": "brightness",
+      "value": 3
+    },
+    "fields": {
+      "night_light_brightness": 3,
+      "ntp_green_led_brightness": 3
+    },
+    "label": "Brightness high"
+  },
+  {
+    "change": {
+      "kind": "steamCheck",
+      "value": true
+    },
+    "fields": {
+      "steam_detection_enable": true
+    },
+    "label": "Steam Check on"
+  },
+  {
+    "change": {
+      "kind": "steamCheck",
+      "value": false
+    },
+    "fields": {
+      "steam_detection_enable": false
+    },
+    "label": "Steam Check off"
+  },
+  {
+    "change": {
+      "kind": "headsUp",
+      "value": true
+    },
+    "fields": {
+      "heads_up_enable": true
+    },
+    "label": "Heads-Up on"
+  },
+  {
+    "change": {
+      "kind": "headsUp",
+      "value": false
+    },
+    "fields": {
+      "heads_up_enable": false
+    },
+    "label": "Heads-Up off"
+  },
+  {
+    "change": {
+      "kind": "language",
+      "value": "en_GB"
+    },
+    "fields": {
+      "device_locale": "en_GB"
+    },
+    "label": "Language English (UK)"
+  },
+  {
+    "change": {
+      "kind": "language",
+      "value": "en_US"
+    },
+    "fields": {
+      "device_locale": "en_US"
+    },
+    "label": "Language English (US)"
+  },
+  {
+    "change": {
+      "kind": "language",
+      "value": "it_IT"
+    },
+    "fields": {
+      "device_locale": "it_IT"
+    },
+    "label": "Language Italiano"
+  },
+  {
+    "change": {
+      "kind": "language",
+      "value": "nl_NL"
+    },
+    "fields": {
+      "device_locale": "nl_NL"
+    },
+    "label": "Language Nederlands"
+  },
+  {
+    "change": {
+      "kind": "room",
+      "value": "room-1"
+    },
+    "fields": {
+      "where_id": "room-1",
+      "spoken_where_id": "room-1"
+    },
+    "label": "Room room-1"
+  }
+]
