@@ -443,8 +443,6 @@
     - docs/superpowers/specs/2026-12-13-more-platforms.md
     - docs/superpowers/specs/2026-12-13-android-sign-in-spike.md
     - docs/superpowers/plans/2026-12-13-shared-kotlin-core.md
-  blockedBy:
-    - android-sign-in-spike
 - id: android-app
   title: Protect on Android
   status: building
