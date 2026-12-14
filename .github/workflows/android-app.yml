@@ -36,6 +36,10 @@ jobs:
       - name: Unit tests, lint and the debug APK
         run: kotlin/gradlew -p android --no-daemon testDebugUnitTest lintDebug assembleDebug
 
+      - name: Lint report
+        if: ${{ failure() }}
+        run: cat android/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt || true
+
       - name: Unit test count
         run: |
           python3 - <<'PY'
