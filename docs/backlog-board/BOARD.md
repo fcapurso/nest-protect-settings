@@ -4,13 +4,14 @@
 
 8 open, 14 shipped. Nothing is ready.
 
-1 of 55 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 54 are gaps.
+1 of 59 acceptance criteria of building and shipped backlog items are covered by a test or a check by hand; 58 are gaps.
 
 ## In flight
 
 - Reminder before the alarm's replace-by date (`replace-by-reminder`)
 - A battery level that makes sense (`clear-battery-level`)
 - A shared core for the phone and later platforms (`shared-kotlin-core`)
+- Protect on Android (`android-app`)
 - No line across the window's title bar (`title-bar-line`)
 
 ## A — Do now
@@ -110,7 +111,7 @@ Refs: `docs/superpowers/specs/2026-12-13-more-platforms.md`
 </details>
 
 <details>
-<summary><b>Protect on Android</b> · <code>android-app</code> · idea · product · 4/3</summary>
+<summary><b>Protect on Android</b> · <code>android-app</code> · building · product · 4/3</summary>
 
 The point of the Android work. Waits on the core.
 
@@ -120,9 +121,14 @@ Bundle: android. Blocked by `shared-kotlin-core`.
 
 Filippo signs in, sees the alarm's status and changes its settings from his phone, with the same confirmations as on the Mac.
 
-No acceptance criteria yet.
+| # | Acceptance criterion | Covered by |
+|---|---|---|
+| 1 | Filippo signs in on his phone with Google's own page, and the lasting token is kept only under the Android Keystore. | gap |
+| 2 | The app shows the alarm's status as the Mac app does, in Android's own look. | gap |
+| 3 | Each of the seven settings is sent only after a confirmation, through the Kotlin core, with the same MERGE body as the Mac app. | gap |
+| 4 | CI builds the app, runs its unit and emulator tests and keeps the APK for a week. | gap |
 
-Refs: `docs/superpowers/specs/2026-12-13-more-platforms.md`
+Refs: `docs/superpowers/specs/2026-12-13-more-platforms.md`, `docs/superpowers/plans/2026-12-14-android-app.md`
 
 </details>
 
