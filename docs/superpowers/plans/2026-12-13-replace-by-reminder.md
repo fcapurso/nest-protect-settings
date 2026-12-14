@@ -317,3 +317,33 @@ Before the work this prints nothing, because the call did not exist.
 - The Linux unit stage (`swift test` in the pipeline) was not run. This container has no Swift toolchain. Whether `Date.formatted(date:time:)` builds in ProtectCore on Linux is not proven. If the unit stage fails there, the fix is a fixed-format date string in `notice(after:replaceBy:)`, which the reviewer may prefer. Any such change is a judgment about wording and belongs to the reviewing session.
 - No notification was seen on a real Mac. The unit tests cover the stages and the notice text. The delivery through `Notifier` and the `UserDefaults` round trip across a restart were compiled but not exercised, because no run of the app happened here.
 - The pull request has not been opened and nothing has been merged, as the plan says. The merge is the reviewing session's, after Filippo's combined check of Sprint 2.
+
+## Review record
+
+Reviewed by the specifying session of the Sprint 2 thread on 14 December 2026, after Filippo's combined Sprint 2 check.
+
+### Checks re-run
+
+Not re-run by hand. The host runs the pipeline and the `macOS app` workflow again on this branch, brought up to date with `main`, before the merge, and the required `pipeline / gate` must pass. The branch was also built and tested together with the rest of Sprint 2 on `check/sprint-2`: `macOS app` run 49252636849 and `Android app` run 49252641055, both success, on GitHub runners (macos-15, ubuntu-26.04).
+
+### Found
+
+Public exposure: the diff was read for names, home paths and hostnames. The handover names the container worktree by its absolute path, which is a container path and holds nothing personal. Nothing else.
+
+Nothing. The item owes no manual step, and its rules are unit tests.
+
+### Outstanding disposition
+
+- None.
+
+### Learnings routed
+
+Nothing generalises beyond this plan.
+
+### Merged because
+
+Its checks are green and Filippo passed the combined Sprint 2 check on 14 December 2026 (`docs/verification-log.md`, entry "Sprint 2 combined check, Mac and Android").
+
+### Tests changed
+
+None. The plan marks no existing test.
